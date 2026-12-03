@@ -1,4 +1,4 @@
-from dispatchroom import count_vendors, count_by_group, count_valid_consent, choose_path
+from dispatchroom import count_vendors, count_by_group, count_valid_consent, choose_path, empty_groups
 
 assert count_vendors("data/vendors.csv") == 24
 
@@ -30,5 +30,12 @@ one_groups = count_by_group("data/one_group_vendors.csv")
 assert one_groups["high-volume freight carriers"] == 6
 assert one_groups["local LTL couriers"] == 0
 assert one_groups["packaging supply vendors"] == 0
+
+# Group names come from the main CSV, each starting at 0.
+start = empty_groups("data/vendors.csv")
+assert len(start) == 3
+assert start["high-volume freight carriers"] == 0
+assert start["local LTL couriers"] == 0
+assert start["packaging supply vendors"] == 0
 
 print("All checks passed.")
