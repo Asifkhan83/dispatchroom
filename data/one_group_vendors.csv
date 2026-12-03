@@ -1,0 +1,7 @@
+first_name,last_name,company,email,vendor_group,onboarded_on,consent
+Marcus,Chen,Swift Freight,marcus.chen@example.com,high-volume freight carriers,2024-05-10,vendor agreement
+Priya,Raman,Northline Haulage,priya.raman@example.com,high-volume freight carriers,2023-02-14,vendor agreement
+Daniel,Okafor,Ironroad Carriers,daniel.okafor@example.com,high-volume freight carriers,2023-09-05,vendor agreement
+Elena,Vasquez,Bluepeak Transport,elena.vasquez@example.com,high-volume freight carriers,2024-11-18,opted in
+Tom,Harlow,Great Plains Freightways,tom.harlow@example.com,high-volume freight carriers,2025-03-27,vendor agreement
+Aisha,Malik,Summit Linehaul,aisha.malik@example.com,high-volume freight carriers,2025-08-12,trade show

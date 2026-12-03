@@ -25,4 +25,10 @@ assert six_groups["packaging supply vendors"] == 2
 
 assert count_valid_consent("data/six_vendors.csv") == 6
 
+# A file with only one group: the missing groups still show 0.
+one_groups = count_by_group("data/one_group_vendors.csv")
+assert one_groups["high-volume freight carriers"] == 6
+assert one_groups["local LTL couriers"] == 0
+assert one_groups["packaging supply vendors"] == 0
+
 print("All checks passed.")
