@@ -28,8 +28,19 @@ def count_by_group(path):
     return groups
 
 
+def count_valid_consent(path):
+    valid = ["vendor agreement", "opted in", "trade show"]
+    count = 0
+    for line in read_lines(path):
+        consent = line.split(",")[6].strip()
+        if consent in valid:
+            count = count + 1
+    return count
+
+
 if "vendors" in sys.argv:
     print("Total vendors:", count_vendors("data/vendors.csv"))
     groups = count_by_group("data/vendors.csv")
     for group in groups:
         print(group + ":", groups[group])
+    print("Valid consent:", count_valid_consent("data/vendors.csv"))
