@@ -17,11 +17,17 @@ def count_vendors(path):
     return count
 
 
-def count_by_group(path):
-    known = ["high-volume freight carriers", "local LTL couriers", "packaging supply vendors"]
+def empty_groups(path):
     groups = {}
-    for name in known:
-        groups[name] = 0
+    for line in read_lines(path):
+        group = line.split(",")[4]
+        if group != "vendor_group":
+            groups[group] = 0
+    return groups
+
+
+def count_by_group(path):
+    groups = empty_groups("data/vendors.csv")
     for line in read_lines(path):
         group = line.split(",")[4]
         if group != "vendor_group":
