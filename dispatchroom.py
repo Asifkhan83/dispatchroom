@@ -18,7 +18,10 @@ def count_vendors(path):
 
 
 def count_by_group(path):
+    known = ["high-volume freight carriers", "local LTL couriers", "packaging supply vendors"]
     groups = {}
+    for name in known:
+        groups[name] = 0
     for line in read_lines(path):
         group = line.split(",")[4]
         if group != "vendor_group":
