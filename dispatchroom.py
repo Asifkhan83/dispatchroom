@@ -38,9 +38,16 @@ def count_valid_consent(path):
     return count
 
 
+def choose_path(words):
+    if len(words) > 2:
+        return words[2]
+    return "data/vendors.csv"
+
+
 if "vendors" in sys.argv:
-    print("Total vendors:", count_vendors("data/vendors.csv"))
-    groups = count_by_group("data/vendors.csv")
+    path = choose_path(sys.argv)
+    print("Total vendors:", count_vendors(path))
+    groups = count_by_group(path)
     for group in groups:
         print(group + ":", groups[group])
-    print("Valid consent:", count_valid_consent("data/vendors.csv"))
+    print("Valid consent:", count_valid_consent(path))
