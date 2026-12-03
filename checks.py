@@ -1,4 +1,6 @@
+from datetime import date
 from dispatchroom import count_vendors, count_by_group, count_valid_consent, choose_path, empty_groups
+from dispatchroom import count_since_days, next_dispatch
 
 assert count_vendors("data/vendors.csv") == 24
 
@@ -37,5 +39,16 @@ assert len(start) == 3
 assert start["high-volume freight carriers"] == 0
 assert start["local LTL couriers"] == 0
 assert start["packaging supply vendors"] == 0
+
+# Options after "vendors" are not a file path.
+assert choose_path(["dispatchroom.py", "vendors", "--since-days", "30"]) == "data/vendors.csv"
+
+# Run date 2026-11-20: 7 vendors onboarded in the last 30 days.
+# 2026-10-21 counts, 2026-10-20 does not.
+assert count_since_days("data/vendors.csv", date(2026, 11, 20), 30) == 7
+
+# Next dispatch: the first Monday of the next month.
+assert next_dispatch(date(2026, 11, 20)) == date(2026, 12, 7)
+assert next_dispatch(date(2026, 12, 7)) == date(2027, 1, 4)
 
 print("All checks passed.")
