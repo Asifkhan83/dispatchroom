@@ -1,4 +1,5 @@
 import sys
+from datetime import date, timedelta
 
 
 def read_lines(path):
@@ -47,11 +48,53 @@ def count_valid_consent(path):
     return count
 
 
+def count_since_days(path, run_date, days):
+    start = run_date - timedelta(days=days)
+    count = 0
+    for line in read_lines(path):
+        onboarded = line.split(",")[5]
+        if onboarded != "onboarded_on":
+            day = date.fromisoformat(onboarded)
+            if day >= start and day <= run_date:
+                count = count + 1
+    return count
+
+
+def next_dispatch(run_date):
+    if run_date.month == 12:
+        first = date(run_date.year + 1, 1, 1)
+    else:
+        first = date(run_date.year, run_date.month + 1, 1)
+    days_to_monday = (7 - first.weekday()) % 7
+    return first + timedelta(days=days_to_monday)
+
+
 def choose_path(words):
-    if len(words) > 2:
+    if len(words) > 2 and "--" not in words[2]:
         return words[2]
     return "data/vendors.csv"
 
+
+def read_option(words, name, default):
+    found = False
+    for word in words:
+        if found:
+            return word
+        if word == name:
+            found = True
+    return default
+
+
+# The command line is the only place that reads today's date.
+if "vendors" in sys.argv or "next-dispatch" in sys.argv:
+    run_text = read_option(sys.argv, "--run-date", "")
+    if run_text == "":
+        run_date = date.today()
+    else:
+        run_date = date.fromisoformat(run_text)
+
+if "next-dispatch" in sys.argv:
+    print("Next dispatch:", next_dispatch(run_date))
 
 if "vendors" in sys.argv:
     path = choose_path(sys.argv)
@@ -60,3 +103,6 @@ if "vendors" in sys.argv:
     for group in groups:
         print(group + ":", groups[group])
     print("Valid consent:", count_valid_consent(path))
+    since = read_option(sys.argv, "--since-days", "")
+    if since != "":
+        print("Onboarded in the last", since, "days:", count_since_days(path, run_date, int(since)))
