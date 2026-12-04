@@ -1,6 +1,6 @@
 from datetime import date
 from dispatchroom import count_vendors, count_by_group, count_valid_consent, choose_path, empty_groups
-from dispatchroom import count_since_days, next_dispatch
+from dispatchroom import count_since_days, next_dispatch, count_since
 
 assert count_vendors("data/vendors.csv") == 24
 
@@ -46,6 +46,9 @@ assert choose_path(["dispatchroom.py", "vendors", "--since-days", "30"]) == "dat
 # Run date 2026-11-20: 7 vendors onboarded in the last 30 days.
 # 2026-10-21 counts, 2026-10-20 does not.
 assert count_since_days("data/vendors.csv", date(2026, 11, 20), 30) == 7
+
+# An exact start date: onboarded from 2026-10-01 to the run date 2026-11-20.
+assert count_since("data/vendors.csv", date(2026, 10, 1), date(2026, 11, 20)) == 6
 
 # Next dispatch: the first Monday of the next month.
 assert next_dispatch(date(2026, 11, 20)) == date(2026, 12, 7)
