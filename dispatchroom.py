@@ -48,8 +48,7 @@ def count_valid_consent(path):
     return count
 
 
-def count_since_days(path, run_date, days):
-    start = run_date - timedelta(days=days)
+def count_since(path, start, run_date):
     count = 0
     for line in read_lines(path):
         onboarded = line.split(",")[5]
@@ -58,6 +57,11 @@ def count_since_days(path, run_date, days):
             if day >= start and day <= run_date:
                 count = count + 1
     return count
+
+
+def count_since_days(path, run_date, days):
+    start = run_date - timedelta(days=days)
+    return count_since(path, start, run_date)
 
 
 def next_dispatch(run_date):
@@ -106,3 +110,7 @@ if "vendors" in sys.argv:
     since = read_option(sys.argv, "--since-days", "")
     if since != "":
         print("Onboarded in the last", since, "days:", count_since_days(path, run_date, int(since)))
+    since_text = read_option(sys.argv, "--since", "")
+    if since_text != "":
+        since_date = date.fromisoformat(since_text)
+        print("Onboarded since", since_date, ":", count_since(path, since_date, run_date))

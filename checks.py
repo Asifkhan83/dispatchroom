@@ -48,7 +48,7 @@ assert choose_path(["dispatchroom.py", "vendors", "--since-days", "30"]) == "dat
 assert count_since_days("data/vendors.csv", date(2026, 11, 20), 30) == 7
 
 # An exact start date: onboarded from 2026-10-01 to the run date 2026-11-20.
-assert count_since("data/vendors.csv", date(2026, 10, 1), date(2026, 11, 20)) == 6
+assert count_since("data/vendors.csv", date(2026, 10, 1), date(2026, 11, 20)) == 8
 
 # Next dispatch: the first Monday of the next month.
 assert next_dispatch(date(2026, 11, 20)) == date(2026, 12, 7)
