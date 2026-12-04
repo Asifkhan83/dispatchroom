@@ -27,3 +27,18 @@ Expected answer, written before the code: 24 vendors have a valid consent value.
 | # | What ran | My prediction | What happened | Right? |
 |---|---|---|---|---|
 | 11 | `checks.py` and `dispatchroom.py vendors` with `count_valid_consent` | 1. All checks passed  2. 24 | `All checks passed.`, then 5 lines: the 4 from before plus `Valid consent: 24` | 1 yes, 2 the new number yes |
+
+## Step 2 · Who is newly onboarded, and when do we dispatch?
+
+Expected answers, given before the code: with the run date 2026-11-20, 7 vendors were onboarded in the last 30 days, and 2026-10-21 counts. The next dispatch is the first Monday of the next month: 2026-12-07 for 2026-11-20, and 2027-01-04 for 2026-12-07.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 12 | New piece, `datetime`: `start`, `date(2026, 10, 21) >= start`, `date(2026, 10, 20) >= start`, `run.weekday()` | 1. 2026-10-21  2. True  3. False  4. not sure | `2026-10-21`, `True`, `False`, `4` (Monday is 0, so Friday) | 1–3 yes, 4 no guess |
+| 13 | New pieces, `and`, `or`, `int()`, `%`: `int("7") * 2`, `15 % 7`, `"csv" in "vendors.csv" and 3 > 5` | 1. 14  2. 1  3. False | `14`, `1`, `False` | Yes, all three |
+
+## Step 2 · Modify: an exact start date
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 14 | `dispatchroom.py vendors --since 2026-10-01 --run-date 2026-11-20` | 6 | `8`: the 7 from the 30-day window plus Sarah (2026-10-20) | No |
