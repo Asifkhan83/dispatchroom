@@ -42,3 +42,17 @@ Expected answers, given before the code: with the run date 2026-11-20, 7 vendors
 | # | What ran | My prediction | What happened | Right? |
 |---|---|---|---|---|
 | 14 | `dispatchroom.py vendors --since 2026-10-01 --run-date 2026-11-20` | 6 | `8`: the 7 from the 30-day window plus Sarah (2026-10-20) | No |
+
+## Step 3 · The 30th of February
+
+Grace Mbeki stood in for Jonas Berg, who is not in my vendors file.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 15 | Grace's `onboarded_on` set to `2026-02-30`, then `dispatchroom.py vendors --since-days 30 --run-date 2026-11-20` | None written | The 5 count lines, then `ValueError: day is out of range for month` in `count_since`, at `day = date.fromisoformat(onboarded)` | No guess |
+
+## Step 3 · Investigate & Modify: a renamed column
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 16 | Copy of `vendors.csv` with `onboarded_on` renamed to `onboarded`, same command | It crashes with a `ValueError`, invalid isoformat string | `ValueError: Invalid isoformat string: 'onboarded'` in `count_since`: the header row was not skipped, so `'onboarded'` reached `fromisoformat` | Yes (function not predicted) |
