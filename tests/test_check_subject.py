@@ -69,3 +69,8 @@ def test_subject_in_mixed_case_has_no_problems():
 def test_spaces_before_subject_in_capitals_has_no_problems():
     text = "  SUBJECT: Apex Dispatch\nPreview: Launches Monday.\n"
     assert check_subject(text) == []
+
+
+def test_spaces_after_subject_has_no_problems():
+    text = "Subject:   Apex Dispatch\nPreview: Launches Monday.\n"
+    assert check_subject(text) == []
