@@ -74,7 +74,7 @@ def next_dispatch(run_date):
 
 
 def check_subject(dispatch_text):
-    first_line = dispatch_text.split("\n")[0]
+    first_line = dispatch_text.split("\n")[0].strip()
     parts = first_line.split("Subject:")
     if len(parts) < 2 or parts[0] != "":
         return ["missing"]
