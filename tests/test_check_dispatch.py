@@ -76,3 +76,73 @@ Best regards,
 The Apex Transit Solutions Operations Team
 """
     assert len(check_dispatch(text)) == 2
+
+
+FOOTER = """
+Best regards,
+The Apex Transit Solutions Operations Team
+
+You're getting this because you are an active partner with Apex Transit Solutions.
+Apex Transit Solutions, {{warehouse_address}} · Opt out: {{opt_out_url}}
+"""
+
+
+def test_long_preview_is_reported_on_line_2():
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch and inventory reporting launches this Monday for all our partners
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+""" + FOOTER
+    assert check_dispatch(text) == ["line 2: preview too long"]
+
+
+def test_extra_link_is_reported_on_its_own_line():
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+Hi {{first_name}},
+
+The portal goes live on Monday.
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+[Read the guide](http://apextransit.example/guide)
+""" + FOOTER
+    assert check_dispatch(text) == ["line 9: more than one link"]
+
+
+def test_long_subject_is_reported_on_line_1():
+    text = """Subject: Apex Transit automated dispatch portal opens Monday
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+""" + FOOTER
+    assert check_dispatch(text) == ["line 1: too long"]
+
+
+def test_empty_subject_is_reported_on_line_1():
+    text = """Subject:
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+""" + FOOTER
+    assert check_dispatch(text) == ["line 1: empty"]
+
+
+def test_missing_greeting_and_footer_have_no_line_number():
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+The portal goes live on Monday.
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+
+Best regards,
+The Apex Transit Solutions Operations Team
+"""
+    assert check_dispatch(text) == ["no {{first_name}} greeting", "footer missing"]
