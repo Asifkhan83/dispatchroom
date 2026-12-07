@@ -73,6 +73,19 @@ def next_dispatch(run_date):
     return first + timedelta(days=days_to_monday)
 
 
+def check_subject(dispatch_text):
+    first_line = dispatch_text.split("\n")[0]
+    parts = first_line.split("Subject:")
+    if len(parts) < 2 or parts[0] != "":
+        return ["missing"]
+    subject = parts[1].strip()
+    if subject == "":
+        return ["empty"]
+    if len(subject) > 50:
+        return ["too long"]
+    return []
+
+
 def choose_path(words):
     if len(words) > 2 and "--" not in words[2]:
         return words[2]
