@@ -269,7 +269,7 @@ Then ask me two quick questions, one at a time, about where to start reading a P
 
 Turn your checks into tests that report every result.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 13.11. Update How I learn in AGENTS.md."
 
