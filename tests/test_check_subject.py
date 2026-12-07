@@ -29,3 +29,13 @@ def test_subject_of_only_spaces_is_empty():
 def test_no_subject_line_is_missing():
     text = "Preview: Launches Monday.\n\nHi {{first_name}},\n"
     assert check_subject(text) == ["missing"]
+
+
+def test_subject_with_no_space_after_colon_has_no_problems():
+    text = "Subject:Apex Dispatch\nPreview: Launches Monday.\n"
+    assert check_subject(text) == []
+
+
+def test_subject_on_second_line_is_missing():
+    text = "Preview: Launches Monday.\nSubject: Apex Dispatch\n"
+    assert check_subject(text) == ["missing"]
