@@ -94,7 +94,7 @@ def check_preview(dispatch_text):
     if len(parts) < 2 or parts[0] != "":
         return ["preview missing"]
     if len(parts[1].strip()) > 90:
-        return ["preview too long"]
+        return ["line 2: preview too long"]
     return []
 
 
@@ -105,11 +105,15 @@ def check_greeting(dispatch_text):
 
 
 def check_link(dispatch_text):
-    links = len(dispatch_text.split("](http")) - 1
+    links = 0
+    line_number = 0
+    for line in dispatch_text.split("\n"):
+        line_number = line_number + 1
+        links = links + len(line.split("](http")) - 1
+        if links > 1:
+            return ["line " + str(line_number) + ": more than one link"]
     if links == 0:
         return ["no link"]
-    if links > 1:
-        return ["more than one link"]
     return []
 
 
@@ -122,7 +126,12 @@ def check_footer(dispatch_text):
 
 
 def check_dispatch(dispatch_text):
-    problems = check_subject(dispatch_text)
+    problems = []
+    for problem in check_subject(dispatch_text):
+        if problem == "missing":
+            problems = problems + [problem]
+        else:
+            problems = problems + ["line 1: " + problem]
     problems = problems + check_preview(dispatch_text)
     problems = problems + check_greeting(dispatch_text)
     problems = problems + check_link(dispatch_text)
