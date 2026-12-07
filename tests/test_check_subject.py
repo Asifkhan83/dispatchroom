@@ -44,3 +44,8 @@ def test_subject_on_second_line_is_missing():
 def test_lowercase_subject_is_missing():
     text = "subject: Apex Dispatch\nPreview: Launches Monday.\n"
     assert check_subject(text) == ["missing"]
+
+
+def test_spaces_before_subject_has_no_problems():
+    text = "  Subject: Apex Dispatch\nPreview: Launches Monday.\n"
+    assert check_subject(text) == []
