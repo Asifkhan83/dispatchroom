@@ -56,3 +56,16 @@ Grace Mbeki stood in for Jonas Berg, who is not in my vendors file.
 | # | What ran | My prediction | What happened | Right? |
 |---|---|---|---|---|
 | 16 | Copy of `vendors.csv` with `onboarded_on` renamed to `onboarded`, same command | It crashes with a `ValueError`, invalid isoformat string | `ValueError: Invalid isoformat string: 'onboarded'` in `count_since`: the header row was not skipped, so `'onboarded'` reached `fromisoformat` | Yes (function not predicted) |
+
+## Step 4 · Real tests
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 17 | How many tests after the move, one per behavior | 24 | 15: some behaviors have several asserts in one test, like 8 vendors in each group | No |
+| 18 | New piece, pytest: `uv run pytest` with one test, `test_main_file_has_24_vendors` | Collects 0 items, all checks passed | `collected 1 item`, a dot for the test, then `1 passed` | No |
+
+## Step 4 · Investigate & Modify: break one expected number
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 19 | `uv run pytest` with `test_main_file_has_24_vendors` expecting 25 | 14 pass, 1 fails, shows `assert 24 == 25` | `1 failed, 14 passed`, `AssertionError: assert 24 == 25`, plus `where 24 = count_vendors('data/vendors.csv')`. Then I put the 24 back: `15 passed` | Yes |
