@@ -302,7 +302,7 @@ Then ask me two quick questions, one at a time, about why one test per behavior.
 
 Write tests first for a new rule, with answers only you decide.
 
-- [ ] Done
+- [x] Done
 
 **Before you start.** Put `dispatch-01.md` into a folder called `dispatches`, and `dispatch-rules.md` into `docs`. Ask Claude to commit them.
 
