@@ -1,0 +1,31 @@
+from dispatchroom import check_subject
+
+
+def test_short_subject_has_no_problems():
+    text = "Subject: Apex Dispatch Rollout Starts Monday\nPreview: Launches Monday.\n"
+    assert check_subject(text) == []
+
+
+def test_subject_of_exactly_50_characters_has_no_problems():
+    text = "Subject: Apex Transit automated dispatch portal opens soon.\nPreview: Launches Monday.\n"
+    assert check_subject(text) == []
+
+
+def test_subject_of_51_characters_is_too_long():
+    text = "Subject: Apex Transit automated dispatch portal opens Monday\nPreview: Launches Monday.\n"
+    assert check_subject(text) == ["too long"]
+
+
+def test_empty_subject_is_empty():
+    text = "Subject:\nPreview: Launches Monday.\n"
+    assert check_subject(text) == ["empty"]
+
+
+def test_subject_of_only_spaces_is_empty():
+    text = "Subject:     \nPreview: Launches Monday.\n"
+    assert check_subject(text) == ["empty"]
+
+
+def test_no_subject_line_is_missing():
+    text = "Preview: Launches Monday.\n\nHi {{first_name}},\n"
+    assert check_subject(text) == ["missing"]
