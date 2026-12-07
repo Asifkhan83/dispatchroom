@@ -10,6 +10,7 @@
 - The checks are now pytest tests in tests/, one test per behavior, each named for the behavior it checks. Run them with uv run pytest.
 - Never read today's date inside the logic. Pass the run date in.
 - When something breaks, show me the full error before changing anything.
+- I decide the test cases and their answers. Never change an expected answer to make a test pass.
 
 ## How I learn
 
