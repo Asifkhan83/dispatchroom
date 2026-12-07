@@ -39,3 +39,8 @@ def test_subject_with_no_space_after_colon_has_no_problems():
 def test_subject_on_second_line_is_missing():
     text = "Preview: Launches Monday.\nSubject: Apex Dispatch\n"
     assert check_subject(text) == ["missing"]
+
+
+def test_lowercase_subject_is_missing():
+    text = "subject: Apex Dispatch\nPreview: Launches Monday.\n"
+    assert check_subject(text) == ["missing"]
