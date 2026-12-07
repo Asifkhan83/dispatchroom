@@ -86,6 +86,50 @@ def check_subject(dispatch_text):
     return []
 
 
+def check_preview(dispatch_text):
+    lines = dispatch_text.split("\n")
+    if len(lines) < 2:
+        return ["preview missing"]
+    parts = lines[1].strip().lower().split("preview:")
+    if len(parts) < 2 or parts[0] != "":
+        return ["preview missing"]
+    if len(parts[1].strip()) > 90:
+        return ["preview too long"]
+    return []
+
+
+def check_greeting(dispatch_text):
+    if "{{first_name}}" not in dispatch_text:
+        return ["no {{first_name}} greeting"]
+    return []
+
+
+def check_link(dispatch_text):
+    links = len(dispatch_text.split("](http")) - 1
+    if links == 0:
+        return ["no link"]
+    if links > 1:
+        return ["more than one link"]
+    return []
+
+
+def check_footer(dispatch_text):
+    if "\nYou're getting this because" not in dispatch_text:
+        return ["footer missing"]
+    if "Opt out: {{opt_out_url}}" not in dispatch_text:
+        return ["footer missing"]
+    return []
+
+
+def check_dispatch(dispatch_text):
+    problems = check_subject(dispatch_text)
+    problems = problems + check_preview(dispatch_text)
+    problems = problems + check_greeting(dispatch_text)
+    problems = problems + check_link(dispatch_text)
+    problems = problems + check_footer(dispatch_text)
+    return problems
+
+
 def choose_path(words):
     if len(words) > 2 and "--" not in words[2]:
         return words[2]
@@ -127,3 +171,13 @@ if "vendors" in sys.argv:
     if since_text != "":
         since_date = date.fromisoformat(since_text)
         print("Onboarded since", since_date, ":", count_since(path, since_date, run_date))
+
+if "check" in sys.argv:
+    dispatch_text = open(sys.argv[2], encoding="utf-8").read()
+    problems = check_dispatch(dispatch_text)
+    if problems == []:
+        print("OK")
+    else:
+        for problem in problems:
+            print(problem)
+        sys.exit(1)
