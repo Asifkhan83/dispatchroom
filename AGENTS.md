@@ -8,6 +8,7 @@
 - Commit and push after every step.
 - Behaviors first: I give the expected answers, you write them as checks, show them failing, then write the code.
 - Never read today's date inside the logic. Pass the run date in.
+- When something breaks, show me the full error before changing anything.
 
 ## How I learn
 
