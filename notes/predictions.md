@@ -69,3 +69,33 @@ Grace Mbeki stood in for Jonas Berg, who is not in my vendors file.
 | # | What ran | My prediction | What happened | Right? |
 |---|---|---|---|---|
 | 19 | `uv run pytest` with `test_main_file_has_24_vendors` expecting 25 | 14 pass, 1 fails, shows `assert 24 == 25` | `1 failed, 14 passed`, `AssertionError: assert 24 == 25`, plus `where 24 = count_vendors('data/vendors.csv')`. Then I put the 24 back: `15 passed` | Yes |
+
+## Step 5 · Is this subject line OK?
+
+My six cases and their answers, decided before the code:
+
+- "Apex Dispatch Rollout Starts Monday": no problems
+- "Apex Transit automated dispatch portal opens soon." (50 characters): no problems
+- "Apex Transit automated dispatch portal opens Monday" (51 characters): one problem, too long
+- an empty subject: one problem, empty
+- a subject of only spaces: one problem, empty
+- no Subject line at all: one problem, missing
+
+Result: the 6 tests failed first (`ImportError`, no `check_subject` yet), then all passed with my answers unchanged.
+
+## Step 5 · Investigate & Modify: my own cases
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 20 | `Subject:Apex Dispatch` (no space after the colon), expecting no problems | Pass | Passed | Yes |
+| 21 | `Subject: Apex Dispatch` on the second line, expecting missing | Pass | Passed | Yes |
+| 22 | `subject: Apex Dispatch` in lowercase, expecting missing | Pass | Passed. Later I changed my answer to no problems: see row 25 | Yes |
+| 23 | `  Subject: Apex Dispatch` (spaces before), expecting no problems | Pass | Failed: `assert ['missing'] == []`. Fixed in the code with `.strip()`, my answer unchanged | No |
+
+Later cases, added in another session. My predictions for them were not recorded; what happened comes from the commits:
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 24 | Subject of 49 characters, expecting no problems | Not recorded | Passed, no code change | — |
+| 25 | `SUBJECT:` in capitals, and my new answer for lowercase `subject:`: no problems | Not recorded | Both failed, then the code was changed to find `Subject:` in any letter case | — |
+| 26 | `SuBjEcT:` mixed case, `  SUBJECT:` with spaces before, and spaces after `Subject:`, all expecting no problems | Not recorded | All passed, no code change. 30 tests pass | — |
