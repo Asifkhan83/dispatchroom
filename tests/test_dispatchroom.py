@@ -1,7 +1,8 @@
 from datetime import date
 
-from dispatchroom import count_vendors, count_by_group, count_valid_consent, choose_path, empty_groups
-from dispatchroom import count_since_days, next_dispatch, count_since
+from dispatchroom.vendors import count_vendors, count_by_group, count_valid_consent, empty_groups
+from dispatchroom.vendors import count_since_days, next_dispatch, count_since
+from dispatchroom.commands import choose_path
 
 
 def test_main_file_has_24_vendors():

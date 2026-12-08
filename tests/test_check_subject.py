@@ -1,4 +1,4 @@
-from dispatchroom import check_subject
+from dispatchroom.checks import check_subject
 
 
 def test_short_subject_has_no_problems():

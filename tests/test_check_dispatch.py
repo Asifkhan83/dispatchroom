@@ -1,4 +1,4 @@
-from dispatchroom import check_dispatch
+from dispatchroom.checks import check_dispatch
 
 
 def test_sample_dispatch_has_no_problems():
