@@ -174,3 +174,16 @@ Hi {{first_name}},
 [Open Dispatch Portal](https://apextransit.example/portal)
 """ + FOOTER + "\n\n\n"
     assert check_dispatch(text) == []
+
+
+def test_emoji_preview_counts_length_like_len():
+    # A reader sees 90 characters: 👍🏽 looks like one.
+    # len() counts 91: 👍 plus the skin-tone modifier 🏽. We count like len().
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: 👍🏽 Automated vendor dispatch and inventory reporting launches this Monday for our partners.
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+""" + FOOTER
+    assert check_dispatch(text) == ["line 2: preview too long"]
