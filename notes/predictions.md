@@ -284,6 +284,8 @@ My answers in the Check:
 
 ## Step 14 · A dry run before any send
 
+You decide first (written after the code, not before): the run date goes in the file as the text `"2026-12-07"`, since JSON has no dates. `{{warehouse_address}}` is filled with `450 Freight Way, Columbus, OH 43215` and `{{opt_out_url}}` with `https://apextransit.example/opt-out`, the values given in the prompt. Both match what the code does.
+
 My tests, decided before the code (run date 2026-12-07): the plan has 24 entries, the first goes to `marcus.chen@example.com` with "Hi Marcus", and a dispatch that fails the check writes no plan. They failed first (`ModuleNotFoundError: No module named 'dispatchroom.plan'`), then passed. 58 tests pass, pyright 0 errors.
 
 What I decided when asked: write the JSON with `json.dumps`, tests use pytest's `tmp_path`, each entry's `text` is the body only (after Subject and Preview), and a failing dispatch also deletes an old `plan.json` (one more test for that).
