@@ -1,14 +1,14 @@
 from datetime import date, timedelta
 
 
-def read_lines(path):
+def read_lines(path: str) -> list[str]:
     file = open(path, encoding="utf-8")
     lines = file.readlines()
     file.close()
     return lines
 
 
-def count_vendors(path):
+def count_vendors(path: str) -> int:
     count = 0
     for line in read_lines(path):
         group = line.split(",")[4]
@@ -17,7 +17,7 @@ def count_vendors(path):
     return count
 
 
-def empty_groups(path):
+def empty_groups(path: str) -> dict[str, int]:
     groups = {}
     for line in read_lines(path):
         group = line.split(",")[4]
@@ -26,7 +26,7 @@ def empty_groups(path):
     return groups
 
 
-def count_by_group(path):
+def count_by_group(path: str) -> dict[str, int]:
     groups = empty_groups("data/vendors.csv")
     for line in read_lines(path):
         group = line.split(",")[4]
@@ -37,7 +37,7 @@ def count_by_group(path):
     return groups
 
 
-def count_valid_consent(path):
+def count_valid_consent(path: str) -> int:
     valid = ["vendor agreement", "opted in", "trade show"]
     count = 0
     for line in read_lines(path):
@@ -47,7 +47,7 @@ def count_valid_consent(path):
     return count
 
 
-def count_since(path, start, run_date):
+def count_since(path: str, start: date, run_date: date) -> int:
     count = 0
     for line in read_lines(path):
         onboarded = line.split(",")[5]
@@ -58,12 +58,12 @@ def count_since(path, start, run_date):
     return count
 
 
-def count_since_days(path, run_date, days):
+def count_since_days(path: str, run_date: date, days: int) -> int:
     start = run_date - timedelta(days=days)
     return count_since(path, start, run_date)
 
 
-def next_dispatch(run_date):
+def next_dispatch(run_date: date) -> date:
     if run_date.month == 12:
         first = date(run_date.year + 1, 1, 1)
     else:

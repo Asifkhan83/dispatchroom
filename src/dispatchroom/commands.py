@@ -7,13 +7,13 @@ from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
 
 
-def choose_path(words):
+def choose_path(words: list[str]) -> str:
     if len(words) > 2 and "--" not in words[2]:
         return words[2]
     return "data/vendors.csv"
 
 
-def read_option(words, name, default):
+def read_option(words: list[str], name: str, default: str) -> str:
     found = False
     for word in words:
         if found:
@@ -23,14 +23,13 @@ def read_option(words, name, default):
     return default
 
 
-def main():
+def main() -> None:
     # The command line is the only place that reads today's date.
-    if "vendors" in sys.argv or "next-dispatch" in sys.argv:
-        run_text = read_option(sys.argv, "--run-date", "")
-        if run_text == "":
-            run_date = date.today()
-        else:
-            run_date = date.fromisoformat(run_text)
+    run_text = read_option(sys.argv, "--run-date", "")
+    if run_text == "":
+        run_date = date.today()
+    else:
+        run_date = date.fromisoformat(run_text)
 
     if "next-dispatch" in sys.argv:
         print("Next dispatch:", next_dispatch(run_date))
