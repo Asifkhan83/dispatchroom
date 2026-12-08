@@ -462,7 +462,7 @@ Then ask me two quick questions, one at a time, about why each module has one jo
 
 Write types down, and let a checker catch mistakes before the code runs.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.2. Update How I learn in AGENTS.md."
 
