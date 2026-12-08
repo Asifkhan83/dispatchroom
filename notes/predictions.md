@@ -127,3 +127,23 @@ My decisions, made before the tests:
 - A footer in the wrong place points at its first line: `line 8: footer not at the end`
 
 Result: the new tests failed first and then passed, except two that already passed before any code change: missing greeting and footer with no line number, and blank lines after the footer. I changed one answer myself, from `footer not at the end` to `line 8: footer not at the end`. 42 tests pass.
+
+## Step 7 · How long is an emoji?
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 28 | How long is `"👍🏽 Dispatch Portal Update"`: what a reader sees, and what `len()` says | None written | A reader sees 24. `len()` says 25: 👍🏽 is two code points, `0x1f44d` (👍) and `0x1f3fd` (the skin-tone modifier 🏽). In UTF-8 it is 31 bytes | No guess |
+
+My decision: subject and preview length count what Python's `len()` counts. It is in AGENTS.md.
+
+Tests that prove it, using my answers:
+
+- Subject: `👍🏽 Dispatch Portal Update for the Apex Transit team`. A reader sees 50, `len()` counts 51, so it is `too long`
+- Preview: `👍🏽 Automated vendor dispatch and inventory reporting launches this Monday for our partners.` A reader sees 90, `len()` counts 91, so it is `line 2: preview too long`
+
+Both passed straight away, because the code already used `len()`. 44 tests pass.
+
+My answers in the Check:
+
+- Why was the emoji question mine to decide? Because it changes what counts as too long.
+- What if Claude had quietly counted like a reader? Long subjects slip through, and vendors would notice first. Every test would still pass.
