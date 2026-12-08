@@ -42,6 +42,11 @@ def test_first_entry_goes_to_marcus_with_hi_marcus(tmp_path: Path) -> None:
     assert "Hi Marcus" in first["text"]
 
 
+def test_entry_text_starts_with_the_greeting(tmp_path: Path) -> None:
+    first = write_sample_plan(tmp_path)[0]
+    assert first["text"].startswith("Hi Marcus,")
+
+
 def test_dispatch_that_fails_the_check_writes_no_plan(tmp_path: Path) -> None:
     vendors = load_vendors("data/vendors.csv", RUN_DATE).vendors
     write_plan(Dispatch(BAD_DISPATCH), vendors, RUN_DATE, str(tmp_path))

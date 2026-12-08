@@ -19,7 +19,7 @@ def fill(dispatch: Dispatch, vendor: Vendor) -> Dispatch:
 
 def plan_entry(dispatch: Dispatch, vendor: Vendor) -> dict[str, str]:
     filled = fill(dispatch, vendor)
-    return {"to": vendor.email, "subject": filled.subject, "text": filled.body}
+    return {"to": vendor.email, "subject": filled.subject, "text": filled.body.strip()}
 
 
 def write_plan(dispatch: Dispatch, vendors: list[Vendor], run_date: date, folder: str) -> list[str]:
