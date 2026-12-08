@@ -531,7 +531,7 @@ Then ask me two quick questions, one at a time, about what a class gives us that
 
 Check data at the edge with a model.
 
-- [ ] Done
+- [x] Done
 
 **Before you start.** Put `new-vendors.csv` into `data`.
 
