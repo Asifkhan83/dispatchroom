@@ -146,3 +146,31 @@ Best regards,
 The Apex Transit Solutions Operations Team
 """
     assert check_dispatch(text) == ["no {{first_name}} greeting", "footer missing"]
+
+
+def test_footer_before_the_sign_off_is_not_at_the_end():
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+
+You're getting this because you are an active partner with Apex Transit Solutions.
+Apex Transit Solutions, {{warehouse_address}} · Opt out: {{opt_out_url}}
+
+Best regards,
+The Apex Transit Solutions Operations Team
+"""
+    assert check_dispatch(text) == ["footer not at the end"]
+
+
+def test_blank_lines_after_the_footer_are_ok():
+    text = """Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch launches Monday for all partners.
+
+Hi {{first_name}},
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+""" + FOOTER + "\n\n\n"
+    assert check_dispatch(text) == []
