@@ -126,4 +126,4 @@ My decisions, made before the tests:
 - The footer must be the last two lines. Blank lines after it are ok, and a missing sign-off is not its own problem
 - A footer in the wrong place points at its first line: `line 8: footer not at the end`
 
-Result: each change failed first, then passed with my answers unchanged. 42 tests pass.
+Result: the new tests failed first and then passed, except two that already passed before any code change: missing greeting and footer with no line number, and blank lines after the footer. I changed one answer myself, from `footer not at the end` to `line 8: footer not at the end`. 42 tests pass.
