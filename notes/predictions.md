@@ -281,3 +281,21 @@ My answers in the Check:
 
 - Why is a missing file a stop, but Hana's empty consent only a problem? A missing file means nothing can be checked. Claude added that Hana's bad row affects only Hana, so the other rows are still worth checking.
 - If one bad date among 999 good rows stopped the program, what goes wrong? The other 999 good vendors never get processed. Claude added that you would also only see one problem per run.
+
+## Step 14 · A dry run before any send
+
+My tests, decided before the code (run date 2026-12-07): the plan has 24 entries, the first goes to `marcus.chen@example.com` with "Hi Marcus", and a dispatch that fails the check writes no plan. They failed first (`ModuleNotFoundError: No module named 'dispatchroom.plan'`), then passed. 58 tests pass, pyright 0 errors.
+
+What I decided when asked: write the JSON with `json.dumps`, tests use pytest's `tmp_path`, each entry's `text` is the body only (after Subject and Preview), and a failing dispatch also deletes an old `plan.json` (one more test for that).
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 35 | New pieces `json.dumps`, `os.makedirs`, `os.remove`, `os.path.exists`: `uv run dispatchroom send dispatches/dispatch_01.md --dry-run --run-date 2026-12-07` | It prints plan written with 24 entries | `Plan written to outbox/plan.json: 24 entries`, exit 0 | Yes |
+
+Also decided by Claude, not by me:
+
+- `send` without `--dry-run` stops with one sentence and exit 2
+- Bad rows in `data/vendors.csv` are reported and no plan is written, exit 1
+- The warehouse address and opt-out link are fixed in `plan.py`
+- The run date sits once at the top of `plan.json`, not in each entry
+- Each `text` starts with the blank line that follows the Preview line
