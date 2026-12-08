@@ -497,7 +497,7 @@ Then ask me two quick questions, one at a time, about what a type checker catche
 
 Group data and what you do with it into classes.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.3. Update How I learn in AGENTS.md."
 
