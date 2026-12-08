@@ -254,3 +254,30 @@ My answers in the Check:
 
 - `david.smith@gmail.com` and `maria.lopez@example.com` have the same shape. What makes one wrong? Its meaning: our rule checks the domain, not the model.
 - Kofi's `2026-02-30` and Tom's `2026-12-01`: which fails on shape, which on meaning? Kofi fails on shape, Tom fails on meaning. Claude added why: Kofi's date doesn't exist, while Tom's is a good date that is only wrong after this run's date.
+
+## Step 13 · One bad row, 999 good ones
+
+Sort into "stop everything" and "report and carry on" (no file, wrong columns, a bad date in one row, a Gmail address, a dispatch with two links): my sorting was not recorded before the code. What I decided in the prompt: no file and wrong columns stop everything, with one plain sentence and exit 2. Every other problem is reported with its row and field, and the command exits 1.
+
+My test, decided before the code: `data/new-vendors.csv` gives 2 good vendors and 6 problems (run date 2026-11-20). It failed first (`ImportError: cannot import name 'load_vendors'`), then passed. 54 tests pass, pyright 0 errors.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 34 | New pieces, my own exception `StopError`, `raise`, and `sys.exit(2)` in `main`: `uv run dispatchroom import data/missing.csv` | It prints there is no file, and exits 2 | `There is no file at data/missing.csv.`, exit 2, no traceback | Yes |
+
+Also decided by Claude, not by me:
+
+- Row numbers count the header as row 1, so Maria is row 2, as in a spreadsheet
+- A row without exactly 7 values is a reported problem, not a stop: `row 2 (Maria), row: has 8 values, not 7`
+- `check` on a dispatch file that does not exist also stops with one sentence and exit 2
+- `vendors` stops on problems too: with `--run-date 2026-01-01` it reports every vendor onboarded after that date and exits 1, instead of printing counts
+- Still a traceback: a badly written `--run-date`, and `check` or `import` with no file name
+
+AGENTS.md gains: report every problem with its row. No traceback for a user's mistake.
+
+The Check: the import on `data/new-vendors.csv` with `--run-date 2026-11-20` prints Maria and Ines as accepted, then the 6 problems with their rows (David row 3 to Hana row 9), and exits 1. A file that does not exist prints `There is no file at data/no-such-file.csv.` and exits 2. None of the 5 `except`s hides an error.
+
+My answers in the Check:
+
+- Why is a missing file a stop, but Hana's empty consent only a problem? A missing file means nothing can be checked. Claude added that Hana's bad row affects only Hana, so the other rows are still worth checking.
+- If one bad date among 999 good rows stopped the program, what goes wrong? The other 999 good vendors never get processed. Claude added that you would also only see one problem per run.
