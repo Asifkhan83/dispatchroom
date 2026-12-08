@@ -74,3 +74,10 @@ def test_spaces_before_subject_in_capitals_has_no_problems():
 def test_spaces_after_subject_has_no_problems():
     text = "Subject:   Apex Dispatch\nPreview: Launches Monday.\n"
     assert check_subject(text) == []
+
+
+def test_emoji_subject_counts_length_like_len():
+    # A reader sees 50 characters: 👍🏽 looks like one.
+    # len() counts 51: 👍 plus the skin-tone modifier 🏽. We count like len().
+    text = "Subject: 👍🏽 Dispatch Portal Update for the Apex Transit team\nPreview: Launches Monday.\n"
+    assert check_subject(text) == ["too long"]
