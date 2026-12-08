@@ -1,0 +1,9 @@
+first_name,last_name,company,email,vendor_group,onboarded_on,consent
+Maria,Lopez,Harbor Line Couriers,maria.lopez@example.com,local LTL couriers,2026-11-02,opted in
+David,Smith,Ridgeway Cartons,david.smith@gmail.com,packaging supply vendors,2026-10-15,trade show
+Tom,Becker,Interstate Bulk Haulers,tom.becker@example.com,high-volume freight carriers,2026-12-01,vendor agreement
+Ines,Duarte,Crate and Wrap Supply,ines.duarte@example.com,packaging supply vendors,2026-11-10,vendor agreement
+Omar,Haddad,Metro Dash Delivery,omar.haddad.example.com,local LTL couriers,2026-10-28,opted in
+Lena,Fischer,Skyway Air Cargo,lena.fischer@example.com,air freight forwarders,2026-11-05,vendor agreement
+Kofi,Mensah,Continental Freightways,kofi.mensah@example.com,high-volume freight carriers,2026-02-30,trade show
+Hana,Sato,Quickstep Couriers,hana.sato@example.com,local LTL couriers,2026-11-12,
