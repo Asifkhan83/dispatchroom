@@ -99,3 +99,31 @@ Later cases, added in another session. My predictions for them were not recorded
 | 24 | Subject of 49 characters, expecting no problems | Not recorded | Passed, no code change | — |
 | 25 | `SUBJECT:` in capitals, and my new answer for lowercase `subject:`: no problems | Not recorded | Both failed, then the code was changed to find `Subject:` in any letter case | — |
 | 26 | `SuBjEcT:` mixed case, `  SUBJECT:` with spaces before, and spaces after `Subject:`, all expecting no problems | Not recorded | All passed, no code change. 30 tests pass | — |
+
+## Step 6 · The rest of the rules
+
+My five cases and their answers, decided before the code:
+
+- `dispatches/dispatch_01.md`: no problems
+- a preview of 91 characters: one problem
+- no `{{first_name}}` in the body: one problem
+- two links: one problem. A link starting `http://` still counts as a link
+- no footer, and no greeting: two problems
+
+Result: the 5 tests failed first (`ImportError`, no `check_dispatch` yet), then all passed with my answers unchanged. `check dispatches/dispatch_01.md` prints `OK`, exit code 0.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 27 | New pieces, list `+` and `sys.exit`: `print(["too long"] + ["missing"])`, `print(len([] + []))`, then `sys.exit(1)` and `print("after exit")` | 1. `['too long', 'missing']`  2. `0`  3. `after exit` is not printed | `['too long', 'missing']`, `0`, nothing after the exit, exit code 1 | Yes, all three |
+
+## Step 6 · Investigate & Modify: a line number beside each problem
+
+My decisions, made before the tests:
+
+- Format: `line 2: preview too long`
+- Subject: `line 1: too long`, `line 1: empty`. Preview: `line 2: preview too long`. An extra link: the line it is on, `line 9: more than one link`
+- Something missing (subject, preview, greeting, footer) has no line number (option A): `no {{first_name}} greeting`, `footer missing`
+- The footer must be the last two lines. Blank lines after it are ok, and a missing sign-off is not its own problem
+- A footer in the wrong place points at its first line: `line 8: footer not at the end`
+
+Result: each change failed first, then passed with my answers unchanged. 42 tests pass.
