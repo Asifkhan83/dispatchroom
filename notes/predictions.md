@@ -162,3 +162,23 @@ My answers in the Check:
 
 - Why does `checks.py` return a list instead of printing? A test can compare the returned list to the expected answer.
 - If vendors came from somewhere other than a CSV file, what changes? Only `vendors.py`, and the others stay the same. Claude added that this is mostly right: `commands.py` still knows about the file, because `choose_path` falls back to `"data/vendors.csv"`, and `count_by_group` in `vendors.py` also has that file name written into it.
+
+## Step 9 · A date that was really text
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 30 | Break it: a test that calls the 30-day function with the run date as the text `"2026-11-20"`, expecting 7 | None written | It crashed in `vendors.py`, line 62: `TypeError: unsupported operand type(s) for -: 'str' and 'datetime.timedelta'` | No guess |
+| 31 | New pieces, type hints and pyright: `uv run pyright` | An error on the test line: str is not date | `tests/test_dispatchroom.py:82`: `"Literal['2026-11-20']" is not assignable to "date"`. It also found 3 errors I didn't predict: `"run_date" is possibly unbound` in `commands.py`, lines 36, 47 and 51 | Yes, plus 3 I didn't predict |
+
+Fix the call, not the hint: the test now passes `date.fromisoformat("2026-11-20")` and still expects 7.
+
+My decision on `run_date`: always read it. `main` now reads `--run-date` before checking which command was given, so `run_date` always exists. Every command prints the same as before. The one difference: `check` with a badly written `--run-date` would now crash.
+
+Result: pyright reports 0 errors, and 45 tests pass. AGENTS.md gains: every function has type hints, and pyright must be clean.
+
+The Check: all 63 functions have full hints, and there is no `Any` or `type: ignore`.
+
+My answers in the Check:
+
+- If `count_since_days` counted 30 days after the run date instead of before, would pyright catch it? No, the types are still date and int. Only my test expecting 7 would catch it.
+- Why is it useful that pyright finds the text date before the code runs? It finds the mistake before any vendor email goes out. Claude added that pyright also reads code no test runs: no test called `main()`, so pytest could never have found the `run_date` errors.
