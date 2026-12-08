@@ -68,7 +68,7 @@ def read_vendors(path: str) -> list[Vendor]:
     return vendors
 
 
-def import_vendors(path: str) -> list[RowResult]:
+def check_model(path: str) -> list[RowResult]:
     results = []
     for row in read_rows(path):
         try:
@@ -76,6 +76,27 @@ def import_vendors(path: str) -> list[RowResult]:
             results = results + [RowResult(row[0], True, "")]
         except ValidationError as error:
             results = results + [RowResult(row[0], False, reason_for(error))]
+    return results
+
+
+def our_rules(vendor: Vendor, run_date: date) -> list[str]:
+    problems = []
+    if vendor.email.split("@")[1].lower() != "example.com":
+        problems = problems + ["email: not an @example.com address"]
+    if vendor.onboarded_on > run_date:
+        problems = problems + ["onboarded_on: after the run date " + str(run_date)]
+    return problems
+
+
+def import_vendors(path: str, run_date: date) -> list[RowResult]:
+    results = []
+    for row in read_rows(path):
+        try:
+            vendor = to_vendor(row)
+            reason = "; ".join(our_rules(vendor, run_date))
+        except ValidationError as error:
+            reason = reason_for(error)
+        results = results + [RowResult(row[0], reason == "", reason)]
     return results
 
 

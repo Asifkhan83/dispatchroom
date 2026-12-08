@@ -61,7 +61,7 @@ def main() -> None:
             sys.exit(1)
 
     if "import" in sys.argv:
-        for result in import_vendors(sys.argv[2]):
+        for result in import_vendors(sys.argv[2], run_date):
             if result.accepted:
                 print(result.first_name + ": accepted")
             else:
