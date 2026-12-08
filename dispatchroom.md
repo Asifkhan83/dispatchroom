@@ -388,7 +388,7 @@ Then ask me two quick questions, one at a time, about what the check assumed tha
 
 Find a decision the code made for you, and make it yourself.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 13.12. Update How I learn in AGENTS.md."
 
