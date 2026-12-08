@@ -349,7 +349,7 @@ Then ask me two quick questions, one at a time, about who owns the expected answ
 
 Practice the loop: your cases, failing tests, then code.
 
-- [ ] Done
+- [x] Done
 
 **The problem.** `docs/dispatch-rules.md` has four more rules: the preview, the greeting, one portal link, and the footer. Then DispatchRoom needs a command that checks a whole dispatch email.
 
