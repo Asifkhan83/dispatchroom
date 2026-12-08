@@ -136,10 +136,10 @@ Result: the new tests failed first and then passed, except two that already pass
 
 My decision: subject and preview length count what Python's `len()` counts. It is in AGENTS.md.
 
-Tests that prove it, using my answers:
+Tests that prove it:
 
-- Subject: `👍🏽 Dispatch Portal Update for the Apex Transit team`. A reader sees 50, `len()` counts 51, so it is `too long`
-- Preview: `👍🏽 Automated vendor dispatch and inventory reporting launches this Monday for our partners.` A reader sees 90, `len()` counts 91, so it is `line 2: preview too long`
+- Subject: `👍🏽 Dispatch Portal Update for the Apex Transit team`. A reader sees 50, `len()` counts 51, so it is `too long`. Claude chose this case; the answer follows from my decision
+- Preview: `👍🏽 Automated vendor dispatch and inventory reporting launches this Monday for our partners.` A reader sees 90, `len()` counts 91, so it is `line 2: preview too long`. Claude proposed it, and I approved the answer
 
 Both passed straight away, because the code already used `len()`. 44 tests pass.
 
