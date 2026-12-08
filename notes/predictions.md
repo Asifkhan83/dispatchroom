@@ -182,3 +182,25 @@ My answers in the Check:
 
 - If `count_since_days` counted 30 days after the run date instead of before, would pyright catch it? No, the types are still date and int. Only my test expecting 7 would catch it.
 - Why is it useful that pyright finds the text date before the code runs? It finds the mistake before any vendor email goes out. Claude added that pyright also reads code no test runs: no test called `main()`, so pytest could never have found the `run_date` errors.
+
+## Step 10 · A vendor is a thing
+
+My two behaviors, decided before the code:
+
+- `dispatches/dispatch_01.md` has one link, `https://apextransit.example/portal`. My prompt said `dispatch-01.md`, but the file is named with an underscore
+- `personalize("Marcus")` puts Marcus where `{{first_name}}` was, and leaves `{{opt_out_url}}` as it is
+
+Result: both tests failed first (`AttributeError: 'str' object has no attribute 'links'` and `... 'personalize'`), then passed. The check tests now call `check_dispatch(Dispatch(text))` and `check_subject(Dispatch(text))`, with every expected answer unchanged. Every command prints the same as before. 47 tests pass, pyright 0 errors.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 32 | New pieces, a dataclass and a class: `print(vendor)` for the first row of `data/vendors.csv` | It shows Vendor with all seven fields and their values | `Vendor(first_name='Marcus', last_name='Chen', company='Swift Freight', email='marcus.chen@example.com', vendor_group='high-volume freight carriers', onboarded_on=datetime.date(2024, 5, 10), consent='vendor agreement')` | Yes |
+
+AGENTS.md gains: pass Vendor and Dispatch objects around, never raw rows or raw text.
+
+The Check: no `row["..."]` anywhere, and the only `row[...]` and `split(",")` are inside `read_vendors`. `print(dispatch)` only shows `<dispatchroom.dispatch.Dispatch object at 0x...>`: a plain class has no readable print like a dataclass. `personalize("Marcus")` gives `Hi Marcus,`, keeps `Opt out: {{opt_out_url}}`, and leaves the original dispatch unchanged.
+
+My answers in the Check:
+
+- Which mistake would pyright catch: `line.split(",")[5]` instead of `[4]`, or `vendor.vendor_grup`? `vendor_grup`, because Vendor has no such field. `[5]` is still a valid index, so it would silently give the date instead of the group.
+- What does `onboarded_on: date` do for `count_since`? It can compare real dates, not text. Claude added that the text is turned into a date once, in `read_vendors`, and comparing text with a date would crash with a `TypeError`, as in Step 9.
