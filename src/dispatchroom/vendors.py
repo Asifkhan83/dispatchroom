@@ -1,16 +1,29 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, ValidationError
 
 
-@dataclass
-class Vendor:
+class Vendor(BaseModel):
     first_name: str
     last_name: str
     company: str
-    email: str
-    vendor_group: str
+    email: EmailStr
+    vendor_group: Literal[
+        "high-volume freight carriers",
+        "local LTL couriers",
+        "packaging supply vendors",
+    ]
     onboarded_on: date
-    consent: str
+    consent: str = Field(min_length=1)
+
+
+@dataclass
+class RowResult:
+    first_name: str
+    accepted: bool
+    reason: str
 
 
 def read_lines(path: str) -> list[str]:
@@ -20,22 +33,50 @@ def read_lines(path: str) -> list[str]:
     return lines
 
 
+def read_rows(path: str) -> list[list[str]]:
+    rows = []
+    for line in read_lines(path):
+        row = line.strip().split(",")
+        if row[4] != "vendor_group":
+            rows = rows + [row]
+    return rows
+
+
+def to_vendor(row: list[str]) -> Vendor:
+    return Vendor.model_validate({
+        "first_name": row[0],
+        "last_name": row[1],
+        "company": row[2],
+        "email": row[3],
+        "vendor_group": row[4],
+        "onboarded_on": row[5],
+        "consent": row[6],
+    })
+
+
+def reason_for(error: ValidationError) -> str:
+    reasons = []
+    for problem in error.errors():
+        reasons = reasons + [str(problem["loc"][0]) + ": " + problem["msg"]]
+    return "; ".join(reasons)
+
+
 def read_vendors(path: str) -> list[Vendor]:
     vendors = []
-    for line in read_lines(path):
-        row = line.split(",")
-        if row[4] != "vendor_group":
-            vendor = Vendor(
-                first_name=row[0],
-                last_name=row[1],
-                company=row[2],
-                email=row[3],
-                vendor_group=row[4],
-                onboarded_on=date.fromisoformat(row[5]),
-                consent=row[6].strip(),
-            )
-            vendors = vendors + [vendor]
+    for row in read_rows(path):
+        vendors = vendors + [to_vendor(row)]
     return vendors
+
+
+def import_vendors(path: str) -> list[RowResult]:
+    results = []
+    for row in read_rows(path):
+        try:
+            to_vendor(row)
+            results = results + [RowResult(row[0], True, "")]
+        except ValidationError as error:
+            results = results + [RowResult(row[0], False, reason_for(error))]
+    return results
 
 
 def count_vendors(path: str) -> int:

@@ -3,6 +3,7 @@ from datetime import date
 
 from dispatchroom.vendors import count_vendors, count_by_group, count_valid_consent
 from dispatchroom.vendors import count_since, count_since_days, next_dispatch
+from dispatchroom.vendors import import_vendors
 from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
 
@@ -58,3 +59,10 @@ def main() -> None:
             for problem in problems:
                 print(problem)
             sys.exit(1)
+
+    if "import" in sys.argv:
+        for result in import_vendors(sys.argv[2]):
+            if result.accepted:
+                print(result.first_name + ": accepted")
+            else:
+                print(result.first_name + ": rejected, " + result.reason)
