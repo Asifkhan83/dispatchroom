@@ -123,17 +123,24 @@ def check_footer(dispatch_text):
     if "Opt out: {{opt_out_url}}" not in dispatch_text:
         return ["footer missing"]
     filled = []
+    footer_line = 0
+    line_number = 0
     for line in dispatch_text.split("\n"):
+        line_number = line_number + 1
         if line.strip() != "":
             filled = filled + [line.strip()]
+        parts = line.strip().split("You're getting this because")
+        if footer_line == 0 and len(parts) > 1 and parts[0] == "":
+            footer_line = line_number
+    not_at_end = ["line " + str(footer_line) + ": footer not at the end"]
     if len(filled) < 2:
-        return ["footer not at the end"]
+        return not_at_end
     second_last = filled[len(filled) - 2]
     last = filled[len(filled) - 1]
     if second_last.split("You're getting this because")[0] != "":
-        return ["footer not at the end"]
+        return not_at_end
     if "Opt out: {{opt_out_url}}" not in last:
-        return ["footer not at the end"]
+        return not_at_end
     return []
 
 
