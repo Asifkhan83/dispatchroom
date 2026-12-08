@@ -430,7 +430,7 @@ One file is not enough any more. Split it, give it types and objects, and check 
 
 Split one long file into a package, without changing what it does.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.1. Update How I learn in AGENTS.md."
 
