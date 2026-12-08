@@ -204,3 +204,31 @@ My answers in the Check:
 
 - Which mistake would pyright catch: `line.split(",")[5]` instead of `[4]`, or `vendor.vendor_grup`? `vendor_grup`, because Vendor has no such field. `[5]` is still a valid index, so it would silently give the date instead of the group.
 - What does `onboarded_on: date` do for `count_since`? It can compare real dates, not text. Claude added that the text is turned into a date once, in `read_vendors`, and comparing text with a date would crash with a `TypeError`, as in Step 9.
+
+## Step 11 · Operations sent a messy file
+
+`data/new-vendors.csv`: 8 made-up vendors, written by Claude to fit the lab guide, because the lab's own copy was not in the project. My decision: David's row uses `david.smith@gmail.com`, exactly as the lab guide says, even though it is not `@example.com`. It is only data and is never sent.
+
+My predictions, decided before the code, as tests: accepted Maria, David, Tom, Ines. Rejected Omar, Lena, Kofi, Hana.
+
+Result: both tests failed first (`ImportError: cannot import name 'import_vendors'`), then passed with my answers unchanged. 49 tests pass, pyright 0 errors, and `vendors`, `next-dispatch` and `check` print the same as before.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 33 | New pieces, a Pydantic model, `model_validate` and `try` / `except`: Kofi's row with `onboarded_on` `2026-02-30` | Kofi is rejected because February 30 isn't a real date | `Kofi: rejected, onboarded_on: Input should be a valid date or datetime, day value is outside expected range` | Yes |
+
+AGENTS.md gains: data from outside goes through the model before any code uses it.
+
+The Check: `uv run dispatchroom import data/new-vendors.csv` accepts Maria, David, Tom and Ines, and exits 0. Each rejection names the real problem:
+
+- Omar: `email`, no `@` (`omar.haddad.example.com`)
+- Lena: `vendor_group`, `air freight forwarders` is not one of our three
+- Kofi: `onboarded_on`, `2026-02-30` is not a real date
+- Hana: `consent` is empty
+
+Still wrong for us, but accepted by the model: David (`@gmail.com`, not `@example.com`) and Tom (onboarded `2026-12-01`, after the run date 2026-11-20).
+
+My answers in the Check:
+
+- What does `EmailStr` check? The address shape, not who owns it. It doesn't know we only allow `@example.com`.
+- Why can't the model alone reject Tom's date? The model doesn't know the run date. Claude added that the run date comes in from the command line, and my rule says never read today's date inside the logic.
