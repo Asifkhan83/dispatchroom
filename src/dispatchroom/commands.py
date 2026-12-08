@@ -7,6 +7,7 @@ from dispatchroom.vendors import load_vendors, Problem
 from dispatchroom.errors import StopError
 from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
+from dispatchroom.plan import write_plan
 
 
 def choose_path(words: list[str]) -> str:
@@ -77,6 +78,22 @@ def run_command() -> None:
             for problem in problems:
                 print(problem)
             sys.exit(1)
+
+    if "send" in sys.argv:
+        if "--dry-run" not in sys.argv:
+            raise StopError("send only works with --dry-run for now.")
+        dispatch = read_dispatch(sys.argv[2])
+        loaded = load_vendors("data/vendors.csv", run_date)
+        if loaded.problems != []:
+            print_problems(loaded.problems)
+            sys.exit(1)
+        problems = write_plan(dispatch, loaded.vendors, run_date, "outbox")
+        if problems != []:
+            print("No plan written.")
+            for problem in problems:
+                print(problem)
+            sys.exit(1)
+        print("Plan written to outbox/plan.json:", len(loaded.vendors), "entries")
 
     if "import" in sys.argv:
         loaded = load_vendors(sys.argv[2], run_date)

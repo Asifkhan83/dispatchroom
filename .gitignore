@@ -11,3 +11,6 @@ wheels/
 
 # Lab guide (local reference, not part of the project)
 dispatchroom_lab_guide.md
+
+# Dry-run send plans
+outbox/
