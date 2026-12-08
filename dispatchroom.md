@@ -597,7 +597,7 @@ Then ask me two quick questions, one at a time, about the difference between a f
 
 Decide which problems stop the program, and report the rest all at once.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.6. Update How I learn in AGENTS.md."
 
