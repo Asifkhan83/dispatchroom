@@ -1,5 +1,8 @@
-def check_subject(dispatch_text: str) -> list[str]:
-    first_line = dispatch_text.split("\n")[0].strip()
+from dispatchroom.dispatch import Dispatch
+
+
+def check_subject(dispatch: Dispatch) -> list[str]:
+    first_line = dispatch.lines[0].strip()
     parts = first_line.lower().split("subject:")
     if len(parts) < 2 or parts[0] != "":
         return ["missing"]
@@ -11,11 +14,10 @@ def check_subject(dispatch_text: str) -> list[str]:
     return []
 
 
-def check_preview(dispatch_text: str) -> list[str]:
-    lines = dispatch_text.split("\n")
-    if len(lines) < 2:
+def check_preview(dispatch: Dispatch) -> list[str]:
+    if len(dispatch.lines) < 2:
         return ["preview missing"]
-    parts = lines[1].strip().lower().split("preview:")
+    parts = dispatch.lines[1].strip().lower().split("preview:")
     if len(parts) < 2 or parts[0] != "":
         return ["preview missing"]
     if len(parts[1].strip()) > 90:
@@ -23,16 +25,16 @@ def check_preview(dispatch_text: str) -> list[str]:
     return []
 
 
-def check_greeting(dispatch_text: str) -> list[str]:
-    if "{{first_name}}" not in dispatch_text:
+def check_greeting(dispatch: Dispatch) -> list[str]:
+    if "{{first_name}}" not in dispatch.text:
         return ["no {{first_name}} greeting"]
     return []
 
 
-def check_link(dispatch_text: str) -> list[str]:
+def check_link(dispatch: Dispatch) -> list[str]:
     links = 0
     line_number = 0
-    for line in dispatch_text.split("\n"):
+    for line in dispatch.lines:
         line_number = line_number + 1
         links = links + len(line.split("](http")) - 1
         if links > 1:
@@ -42,15 +44,15 @@ def check_link(dispatch_text: str) -> list[str]:
     return []
 
 
-def check_footer(dispatch_text: str) -> list[str]:
-    if "\nYou're getting this because" not in dispatch_text:
+def check_footer(dispatch: Dispatch) -> list[str]:
+    if "\nYou're getting this because" not in dispatch.text:
         return ["footer missing"]
-    if "Opt out: {{opt_out_url}}" not in dispatch_text:
+    if "Opt out: {{opt_out_url}}" not in dispatch.text:
         return ["footer missing"]
     filled = []
     footer_line = 0
     line_number = 0
-    for line in dispatch_text.split("\n"):
+    for line in dispatch.lines:
         line_number = line_number + 1
         if line.strip() != "":
             filled = filled + [line.strip()]
@@ -69,15 +71,15 @@ def check_footer(dispatch_text: str) -> list[str]:
     return []
 
 
-def check_dispatch(dispatch_text: str) -> list[str]:
+def check_dispatch(dispatch: Dispatch) -> list[str]:
     problems = []
-    for problem in check_subject(dispatch_text):
+    for problem in check_subject(dispatch):
         if problem == "missing":
             problems = problems + [problem]
         else:
             problems = problems + ["line 1: " + problem]
-    problems = problems + check_preview(dispatch_text)
-    problems = problems + check_greeting(dispatch_text)
-    problems = problems + check_link(dispatch_text)
-    problems = problems + check_footer(dispatch_text)
+    problems = problems + check_preview(dispatch)
+    problems = problems + check_greeting(dispatch)
+    problems = problems + check_link(dispatch)
+    problems = problems + check_footer(dispatch)
     return problems

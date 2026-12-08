@@ -50,8 +50,8 @@ def main() -> None:
             print("Onboarded since", since_date, ":", count_since(path, since_date, run_date))
 
     if "check" in sys.argv:
-        dispatch_text = read_dispatch(sys.argv[2])
-        problems = check_dispatch(dispatch_text)
+        dispatch = read_dispatch(sys.argv[2])
+        problems = check_dispatch(dispatch)
         if problems == []:
             print("OK")
         else:
