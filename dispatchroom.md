@@ -565,7 +565,7 @@ Then ask me two quick questions, one at a time, about what the model checks.
 
 Find the rows a model accepts that are still wrong, and add your own rules.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.5. Update How I learn in AGENTS.md."
 
