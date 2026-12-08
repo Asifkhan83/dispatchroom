@@ -147,3 +147,18 @@ My answers in the Check:
 
 - Why was the emoji question mine to decide? Because it changes what counts as too long.
 - What if Claude had quietly counted like a reader? Long subjects slip through, and vendors would notice first. Every test would still pass.
+
+## Step 8 · One file per job
+
+Which tests would break when the code moved, and why: not recorded before the move. In the end only the imports at the top of the three test files changed. Each test now imports from its module, for example `from dispatchroom.checks import check_dispatch`. No expected answer changed.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 29 | New pieces, a package with `[project.scripts]` and `main()`: `uv run dispatchroom vendors --run-date 2026-11-20` | It prints the same vendor counts as before | uv built and installed the package first, then printed `Total vendors: 24`, 8 in each group, `Valid consent: 24`, the same as before the move | Yes |
+
+The Check: 44 tests pass. Every command prints the same output, with the same exit codes, as the commit before the move (`5c1c95d`, run in a temporary worktree). `print(` appears only in `commands.py`.
+
+My answers in the Check:
+
+- Why does `checks.py` return a list instead of printing? A test can compare the returned list to the expected answer.
+- If vendors came from somewhere other than a CSV file, what changes? Only `vendors.py`, and the others stay the same. Claude added that this is mostly right: `commands.py` still knows about the file, because `choose_path` falls back to `"data/vendors.csv"`, and `count_by_group` in `vendors.py` also has that file name written into it.
