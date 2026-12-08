@@ -635,7 +635,7 @@ JSON, a REST API, many requests at once, and a vendor's own library, all against
 
 Write data as JSON, and check it again when it comes back in.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.7. Update How I learn in AGENTS.md."
 
