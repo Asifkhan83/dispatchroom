@@ -232,3 +232,25 @@ My answers in the Check:
 
 - What does `EmailStr` check? The address shape, not who owns it. It doesn't know we only allow `@example.com`.
 - Why can't the model alone reject Tom's date? The model doesn't know the run date. Claude added that the run date comes in from the command line, and my rule says never read today's date inside the logic.
+
+## Step 12 · What the model let through
+
+Which rule can live inside the model, and which cannot: my prediction was not recorded before the code. Claude's answer, after: the `@example.com` rule could live inside the model, because it only needs the email. The date rule cannot, because a model checks each row on its own, and "after the run date" needs a run date that is not in the row. It changes every run and comes in from the command line. Both rules now live in `our_rules(vendor, run_date)`, which runs after the model accepts a row.
+
+My decision: the Step 11 tests keep their answers. They now call `check_model`, the model-only check: accepted Maria, David, Tom, Ines.
+
+My new tests, on run date 2026-11-20:
+
+- accepted: Maria, Ines
+- rejected: David, Tom, Omar, Lena, Kofi, Hana (in file order)
+- David is rejected for his `email`
+- Tom is rejected for `onboarded_on`
+
+Result: the tests failed first (`ImportError: cannot import name 'check_model'`), then all passed. Not decided by me: a vendor onboarded on the run date itself is accepted, the same as in the onboarding counts.
+
+The Check: `uv run dispatchroom import data/new-vendors.csv --run-date 2026-11-20` accepts only Maria and Ines. David: `email: not an @example.com address`. Tom: `onboarded_on: after the run date 2026-11-20`. Omar, Lena, Kofi and Hana keep their Step 11 reasons. 53 tests pass, pyright 0 errors.
+
+My answers in the Check:
+
+- `david.smith@gmail.com` and `maria.lopez@example.com` have the same shape. What makes one wrong? Its meaning: our rule checks the domain, not the model.
+- Kofi's `2026-02-30` and Tom's `2026-12-01`: which fails on shape, which on meaning? Kofi fails on shape, Tom fails on meaning. Claude added why: Kofi's date doesn't exist, while Tom's is a good date that is only wrong after this run's date.
