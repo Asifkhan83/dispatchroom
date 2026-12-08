@@ -298,4 +298,5 @@ Also decided by Claude, not by me:
 - Bad rows in `data/vendors.csv` are reported and no plan is written, exit 1
 - The warehouse address and opt-out link are fixed in `plan.py`
 - The run date sits once at the top of `plan.json`, not in each entry
-- Each `text` starts with the blank line that follows the Preview line
+
+The trim: each `text` first started with the blank line that follows the Preview line. I decided to trim it. My test: the first entry's text starts with "Hi Marcus,". It failed first (`AssertionError`, the text began with `'\nHi Marcus,...'`), then passed with `.strip()`, which also removes blank space at the end. 59 tests pass, pyright 0 errors. Running the dry run again printed `Plan written to outbox/plan.json: 24 entries`, and Marcus's text now starts with "Hi Marcus,".
