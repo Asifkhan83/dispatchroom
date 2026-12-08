@@ -300,3 +300,12 @@ Also decided by Claude, not by me:
 - The run date sits once at the top of `plan.json`, not in each entry
 
 The trim: each `text` first started with the blank line that follows the Preview line. I decided to trim it. My test: the first entry's text starts with "Hi Marcus,". It failed first (`AssertionError`, the text began with `'\nHi Marcus,...'`), then passed with `.strip()`, which also removes blank space at the end. 59 tests pass, pyright 0 errors. Running the dry run again printed `Plan written to outbox/plan.json: 24 entries`, and Marcus's text now starts with "Hi Marcus,".
+
+The Check: the dry run printed `Plan written to outbox/plan.json: 24 entries` and exited 0. `python -m json.tool` read `outbox/plan.json` without errors. 24 entries for 24 vendors, same emails in the same order. No `{{` placeholder left.
+
+My answers in the Check:
+
+- The run date is the text `"2026-12-07"` in JSON. What goes wrong if code reads it back unchecked? It stays text, so date comparisons could break. Claude added that a model with a `date` field turns it back into a date and rejects a date like `2026-02-30`.
+- Our own code wrote `plan.json`. Why check it again when reading it back? The file could be edited or broken before we read it. Claude added that once it is on disk it is outside data, like `vendors.csv`.
+
+AGENTS.md gains: JSON read from a file is outside data: it goes through a model too.
