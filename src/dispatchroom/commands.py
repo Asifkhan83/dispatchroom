@@ -3,7 +3,8 @@ from datetime import date
 
 from dispatchroom.vendors import count_vendors, count_by_group, count_valid_consent
 from dispatchroom.vendors import count_since, count_since_days, next_dispatch
-from dispatchroom.vendors import import_vendors
+from dispatchroom.vendors import load_vendors, Problem
+from dispatchroom.errors import StopError
 from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
 
@@ -24,7 +25,20 @@ def read_option(words: list[str], name: str, default: str) -> str:
     return default
 
 
+def print_problems(problems: list[Problem]) -> None:
+    for problem in problems:
+        print("row " + str(problem.row) + " (" + problem.first_name + "), " + problem.field + ": " + problem.message)
+
+
 def main() -> None:
+    try:
+        run_command()
+    except StopError as error:
+        print(error)
+        sys.exit(2)
+
+
+def run_command() -> None:
     # The command line is the only place that reads today's date.
     run_text = read_option(sys.argv, "--run-date", "")
     if run_text == "":
@@ -37,6 +51,10 @@ def main() -> None:
 
     if "vendors" in sys.argv:
         path = choose_path(sys.argv)
+        loaded = load_vendors(path, run_date)
+        if loaded.problems != []:
+            print_problems(loaded.problems)
+            sys.exit(1)
         print("Total vendors:", count_vendors(path))
         groups = count_by_group(path)
         for group in groups:
@@ -61,8 +79,9 @@ def main() -> None:
             sys.exit(1)
 
     if "import" in sys.argv:
-        for result in import_vendors(sys.argv[2], run_date):
-            if result.accepted:
-                print(result.first_name + ": accepted")
-            else:
-                print(result.first_name + ": rejected, " + result.reason)
+        loaded = load_vendors(sys.argv[2], run_date)
+        for vendor in loaded.vendors:
+            print(vendor.first_name + ": accepted")
+        print_problems(loaded.problems)
+        if loaded.problems != []:
+            sys.exit(1)

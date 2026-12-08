@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, ValidationError
 
+from dispatchroom.errors import StopError
+
 
 class Vendor(BaseModel):
     first_name: str
@@ -19,6 +21,9 @@ class Vendor(BaseModel):
     consent: str = Field(min_length=1)
 
 
+COLUMNS = "first_name,last_name,company,email,vendor_group,onboarded_on,consent"
+
+
 @dataclass
 class RowResult:
     first_name: str
@@ -26,19 +31,38 @@ class RowResult:
     reason: str
 
 
+@dataclass
+class Problem:
+    row: int
+    first_name: str
+    field: str
+    message: str
+
+
+@dataclass
+class Loaded:
+    vendors: list[Vendor]
+    problems: list[Problem]
+
+
 def read_lines(path: str) -> list[str]:
-    file = open(path, encoding="utf-8")
+    try:
+        file = open(path, encoding="utf-8")
+    except FileNotFoundError:
+        raise StopError("There is no file at " + path + ".")
     lines = file.readlines()
     file.close()
     return lines
 
 
 def read_rows(path: str) -> list[list[str]]:
+    lines = read_lines(path)
+    if len(lines) == 0 or lines[0].strip() != COLUMNS:
+        raise StopError(path + " has the wrong columns. Its first line must be " + COLUMNS)
     rows = []
-    for line in read_lines(path):
-        row = line.strip().split(",")
-        if row[4] != "vendor_group":
-            rows = rows + [row]
+    for line in lines[1:]:
+        if line.strip() != "":
+            rows = rows + [line.strip().split(",")]
     return rows
 
 
@@ -79,24 +103,51 @@ def check_model(path: str) -> list[RowResult]:
     return results
 
 
-def our_rules(vendor: Vendor, run_date: date) -> list[str]:
+def our_rules(vendor: Vendor, number: int, run_date: date) -> list[Problem]:
     problems = []
     if vendor.email.split("@")[1].lower() != "example.com":
-        problems = problems + ["email: not an @example.com address"]
+        problems = problems + [Problem(number, vendor.first_name, "email", "not an @example.com address")]
     if vendor.onboarded_on > run_date:
-        problems = problems + ["onboarded_on: after the run date " + str(run_date)]
+        problems = problems + [Problem(number, vendor.first_name, "onboarded_on", "after the run date " + str(run_date))]
     return problems
+
+
+def row_problems(row: list[str], number: int, run_date: date) -> list[Problem]:
+    if len(row) != 7:
+        return [Problem(number, row[0], "row", "has " + str(len(row)) + " values, not 7")]
+    try:
+        vendor = to_vendor(row)
+    except ValidationError as error:
+        problems = []
+        for detail in error.errors():
+            problems = problems + [Problem(number, row[0], str(detail["loc"][0]), detail["msg"])]
+        return problems
+    return our_rules(vendor, number, run_date)
+
+
+def load_vendors(path: str, run_date: date) -> Loaded:
+    vendors = []
+    problems = []
+    number = 1
+    for row in read_rows(path):
+        number = number + 1
+        found = row_problems(row, number, run_date)
+        if found == []:
+            vendors = vendors + [to_vendor(row)]
+        else:
+            problems = problems + found
+    return Loaded(vendors, problems)
 
 
 def import_vendors(path: str, run_date: date) -> list[RowResult]:
     results = []
+    number = 1
     for row in read_rows(path):
-        try:
-            vendor = to_vendor(row)
-            reason = "; ".join(our_rules(vendor, run_date))
-        except ValidationError as error:
-            reason = reason_for(error)
-        results = results + [RowResult(row[0], reason == "", reason)]
+        number = number + 1
+        reasons = []
+        for problem in row_problems(row, number, run_date):
+            reasons = reasons + [problem.field + ": " + problem.message]
+        results = results + [RowResult(row[0], reasons == [], "; ".join(reasons))]
     return results
 
 

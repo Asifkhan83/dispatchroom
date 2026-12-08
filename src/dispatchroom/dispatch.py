@@ -1,3 +1,6 @@
+from dispatchroom.errors import StopError
+
+
 class Dispatch:
     def __init__(self, text: str) -> None:
         self.text = text
@@ -30,4 +33,8 @@ def find_links(text: str) -> list[str]:
 
 
 def read_dispatch(path: str) -> Dispatch:
-    return Dispatch(open(path, encoding="utf-8").read())
+    try:
+        file = open(path, encoding="utf-8")
+    except FileNotFoundError:
+        raise StopError("There is no file at " + path + ".")
+    return Dispatch(file.read())

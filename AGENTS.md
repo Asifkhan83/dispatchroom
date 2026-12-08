@@ -17,6 +17,7 @@
 - Pass Vendor and Dispatch objects around, never raw rows or raw text.
 - Data from outside goes through the model before any code uses it.
 - The model checks the shape. Our own rules check the meaning.
+- Report every problem with its row. No traceback for a user's mistake.
 
 ## How I learn
 
