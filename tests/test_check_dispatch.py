@@ -162,7 +162,7 @@ Apex Transit Solutions, {{warehouse_address}} · Opt out: {{opt_out_url}}
 Best regards,
 The Apex Transit Solutions Operations Team
 """
-    assert check_dispatch(text) == ["footer not at the end"]
+    assert check_dispatch(text) == ["line 8: footer not at the end"]
 
 
 def test_blank_lines_after_the_footer_are_ok():
