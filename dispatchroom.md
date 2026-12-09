@@ -761,7 +761,7 @@ Then ask me two quick questions, one at a time, about why async helps when waiti
 
 Read an official SDK, find what it does not do, and add it safely.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.9. Update How I learn in AGENTS.md."
 
