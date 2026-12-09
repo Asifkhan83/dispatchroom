@@ -19,6 +19,8 @@
 - The model checks the shape. Our own rules check the meaning.
 - Report every problem with its row. No traceback for a user's mistake.
 - JSON read from a file is outside data: it goes through a model too.
+- The key and the address come from the environment (RESEND_API_KEY, RESEND_API_URL).
+- Sending works only against localhost.
 
 ## How I learn
 
