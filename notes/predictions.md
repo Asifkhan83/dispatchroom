@@ -344,3 +344,36 @@ My answers in the Check:
 
 - Where does the key come from? The environment, `RESEND_API_KEY`. Claude added that `read_settings` uses `env.get("RESEND_API_KEY", "re_practice")`, so with no key set it uses the practice key.
 - Why the environment? So the key stays out of git. Claude added that a key pushed to GitHub stays in the old commits even after it is deleted, and the environment lets me swap a practice key for a real one without changing code.
+
+## Step 16 · When the server says no
+
+What the server sends, asked with `curl`, not through our code:
+
+- POST `/emails` without a subject: `422`, `{"statusCode":422,"name":"validation_error","message":"Missing required field: subject"}`
+- GET `/emails/does-not-exist`: `404`, `{"statusCode":404,"name":"not_found","message":"Email not found"}`
+
+Stopping the server: after I stopped it, `send-one` still printed `Status code: 200` and `Status: delivered`. A second copy of the practice server was still listening on port 4000. Claude found it and, when I said yes, stopped both processes. With port 4000 free, `send-one` crashed with a traceback ending in `httpx.ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it`, exit 1. That broke "No traceback for a user's mistake."
+
+My tests, decided before the code (Claude proposed the wording, I said yes):
+
+- A 422 on send shows `The server refused the email: Missing required field: subject`
+- A 422 is never retried: exactly 1 request reaches the server
+- A 404 on GET status shows `No email with id does-not-exist.`
+- No server, on send or on GET status, shows `The practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`
+- Any other status, like 500, shows `The server answered 500: Internal error`, with no retry
+
+5 of the 6 failed first. `test_422_is_never_retried` already passed, because nothing retried yet: it guards against a retry added later. The two no-server tests failed with `httpx.ConnectError`. Then all passed. 76 tests pass, pyright 0 errors.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 39 | New piece `except httpx.ConnectError`: `uv run dispatchroom send-one dispatches/dispatch_01.md --to delivered@resend.dev` with no server | No prediction (Claude ran it without asking me first) | `The practice server is not running. Start it with: npx emulate@0.12.3 start --service resend`, exit 2, no traceback | n/a |
+
+Also decided by Claude, not by me:
+
+- The server's error `message` goes through a model (`ServerError`); if the reply is not JSON, the raw text is shown
+- Nothing is retried, not even a 5xx
+- All these stops exit 2
+
+Not checked yet: the 422 and 404 messages against the real server. Only the fake-server tests cover them.
+
+AGENTS.md gains: handle each status on purpose. Never retry a 4xx.
