@@ -9,6 +9,7 @@ from dispatchroom.errors import StopError
 from dispatchroom.send import (
     DEFAULT_WAITS,
     NOT_RUNNING,
+    TIMED_OUT,
     SentEmail,
     Settings,
     can_succeed_later,
@@ -21,6 +22,10 @@ from dispatchroom.send import (
 def stop_message(error: ResendError) -> str:
     # Each status is handled on purpose.
     if error.error_type == "HttpClientError":
+        # The SDK reports a timeout and no connection the same way.
+        # Only the text tells them apart.
+        if "timed out" in error.message:
+            return TIMED_OUT
         return NOT_RUNNING
     if str(error.code) == "422":
         return "The server refused the email: " + error.message
