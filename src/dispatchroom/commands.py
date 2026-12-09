@@ -14,6 +14,7 @@ from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
 from dispatchroom.plan import PlanEntry, write_plan, build_entries
 from dispatchroom.send import read_settings, send_one, get_status
+from dispatchroom.send_resend import send_one_with_resend
 from dispatchroom.send_many import EntryResult, send_one_by_one, send_at_once_new_client
 
 
@@ -130,10 +131,16 @@ def run_command() -> None:
         to = read_option(sys.argv, "--to", "")
         settings = read_settings(dict(os.environ))
         client = httpx.Client()
-        result = send_one(client, settings, dispatch, to)
-        print("Status code:", result.status_code)
-        print("Id:", result.email.id)
-        print("Status:", get_status(client, settings, result.email.id).status)
+        if "--with-resend" in sys.argv:
+            email = send_one_with_resend(settings, dispatch, to)
+            print("Sent with the resend package.")
+            print("Id:", email.id)
+        else:
+            result = send_one(client, settings, dispatch, to)
+            email = result.email
+            print("Status code:", result.status_code)
+            print("Id:", email.id)
+        print("Status:", get_status(client, settings, email.id).status)
 
     if "import" in sys.argv:
         loaded = load_vendors(sys.argv[2], run_date)
