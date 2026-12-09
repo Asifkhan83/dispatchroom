@@ -233,6 +233,14 @@ def test_resend_413_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(server.seen) == 1
 
 
+def test_resend_415_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["415", "200"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 415: Try 1"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 1
+
+
 def test_resend_422_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["422", "200"])
     use(monkeypatch, server)
