@@ -7,7 +7,7 @@ from resend.http_client import HTTPClient
 
 from dispatchroom.dispatch import Dispatch
 from dispatchroom.errors import StopError
-from dispatchroom.send import Settings, NOT_RUNNING, key_for
+from dispatchroom.send import Settings, NOT_RUNNING, TIMED_OUT, key_for
 from dispatchroom.send_resend import send_one_with_resend
 
 
@@ -205,6 +205,15 @@ def test_resend_no_connection_three_times_says_the_server_is_not_running(monkeyp
     with pytest.raises(StopError) as stopped:
         send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
     assert str(stopped.value) == NOT_RUNNING
+    assert len(server.seen) == 3
+
+
+def test_resend_timeout_three_times_says_the_server_did_not_answer_in_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["timeout", "timeout", "timeout"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError) as stopped:
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert str(stopped.value) == TIMED_OUT
     assert len(server.seen) == 3
 
 
