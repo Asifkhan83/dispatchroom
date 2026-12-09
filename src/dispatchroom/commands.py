@@ -1,5 +1,8 @@
+import os
 import sys
 from datetime import date
+
+import httpx
 
 from dispatchroom.vendors import count_vendors, count_by_group, count_valid_consent
 from dispatchroom.vendors import count_since, count_since_days, next_dispatch
@@ -8,6 +11,7 @@ from dispatchroom.errors import StopError
 from dispatchroom.dispatch import read_dispatch
 from dispatchroom.checks import check_dispatch
 from dispatchroom.plan import write_plan
+from dispatchroom.send import read_settings, send_one, get_status
 
 
 def choose_path(words: list[str]) -> str:
@@ -94,6 +98,16 @@ def run_command() -> None:
                 print(problem)
             sys.exit(1)
         print("Plan written to outbox/plan.json:", len(loaded.vendors), "entries")
+
+    if "send-one" in sys.argv:
+        dispatch = read_dispatch(sys.argv[2])
+        to = read_option(sys.argv, "--to", "")
+        settings = read_settings(dict(os.environ))
+        client = httpx.Client()
+        result = send_one(client, settings, dispatch, to)
+        print("Status code:", result.status_code)
+        print("Id:", result.email.id)
+        print("Status:", get_status(client, settings, result.email.id).status)
 
     if "import" in sys.argv:
         loaded = load_vendors(sys.argv[2], run_date)
