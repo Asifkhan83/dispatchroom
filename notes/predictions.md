@@ -319,6 +319,8 @@ My tests, decided before the code: no environment gives `http://localhost:4000` 
 | # | What ran | My prediction | What happened | Right? |
 |---|---|---|---|---|
 | 36 | New pieces `httpx.Client`, `os.environ`, `response.json()`: `uv run dispatchroom send-one dispatches/dispatch_01.md --to delivered@resend.dev` | Status code 200, an id, and status delivered | `Status code: 200`, `Id: 5a324710-…`, `Status: delivered`, exit 0 | Yes |
+| 37 | `uv run dispatchroom send-one dispatches/dispatch_01.md --to someone@gmail.com` | No prediction (Claude ran it when I asked) | `Recipient must be at @example.com or @resend.dev.`, exit 2, nothing sent | n/a |
+| 38 | Same with `--to delivered@resend.dev` and `RESEND_API_URL=https://api.resend.com` | No prediction (Claude ran it when I asked) | `Sending works only against localhost.`, exit 2, nothing sent | n/a |
 
 Also decided by Claude, not by me:
 
