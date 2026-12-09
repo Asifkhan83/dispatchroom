@@ -311,3 +311,19 @@ My answers in the Check:
 - Our own code wrote `plan.json`. Why check it again when reading it back? The file could be edited or broken before we read it. Claude added that once it is on disk it is outside data, like `vendors.csv`.
 
 AGENTS.md gains: JSON read from a file is outside data: it goes through a model too.
+
+## Step 15 · Send one email to the practice server
+
+My tests, decided before the code: no environment gives `http://localhost:4000` and `re_practice`; `http://localhost:4000` is allowed; `https://api.resend.com`, `http://localhost.evil.com` and `http://127.0.0.1:4000` are refused; `delivered@resend.dev`, `x@example.com` and `X@EXAMPLE.COM` are allowed; `someone@gmail.com` and `x@example.com.evil.com` are refused; the POST goes to `/emails` with `Bearer re_practice` and from, to, subject, text; a refused send reaches no server. They failed first (`ModuleNotFoundError: No module named 'dispatchroom.send'`), then passed. 70 tests pass, pyright 0 errors.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 36 | New pieces `httpx.Client`, `os.environ`, `response.json()`: `uv run dispatchroom send-one dispatches/dispatch_01.md --to delivered@resend.dev` | Status code 200, an id, and status delivered | `Status code: 200`, `Id: 5a324710-…`, `Status: delivered`, exit 0 | Yes |
+
+Also decided by Claude, not by me:
+
+- `send-one` sends the raw text: `{{first_name}}` is not filled
+- The server's replies go through models (`SentEmail`, `EmailStatus`); a reply without an id or status stops with one sentence
+- Refusal messages: `Sending works only against localhost.` and `Recipient must be at @example.com or @resend.dev.`, exit 2
+
+AGENTS.md gains: the key and the address come from the environment. Sending works only against localhost.
