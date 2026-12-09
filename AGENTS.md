@@ -23,6 +23,7 @@
 - Sending works only against localhost.
 - Handle each status on purpose. Never retry a 4xx.
 - Send with a limit on how many at once.
+- Retry only what can succeed later, and every send has an idempotency key.
 
 ## How I learn
 
