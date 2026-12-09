@@ -2,6 +2,8 @@ import json
 import os
 from datetime import date
 
+from pydantic import BaseModel
+
 from dispatchroom.checks import check_dispatch
 from dispatchroom.dispatch import Dispatch
 from dispatchroom.vendors import Vendor
@@ -15,6 +17,19 @@ def fill(dispatch: Dispatch, vendor: Vendor) -> Dispatch:
     text = text.replace("{{warehouse_address}}", WAREHOUSE_ADDRESS)
     text = text.replace("{{opt_out_url}}", OPT_OUT_URL)
     return Dispatch(text)
+
+
+class PlanEntry(BaseModel):
+    to: str
+    subject: str
+    text: str
+
+
+def build_entries(dispatch: Dispatch, vendors: list[Vendor]) -> list[PlanEntry]:
+    entries: list[PlanEntry] = []
+    for vendor in vendors:
+        entries = entries + [PlanEntry.model_validate(plan_entry(dispatch, vendor))]
+    return entries
 
 
 def plan_entry(dispatch: Dispatch, vendor: Vendor) -> dict[str, str]:

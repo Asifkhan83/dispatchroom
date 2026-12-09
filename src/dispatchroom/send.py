@@ -61,29 +61,31 @@ def server_message(response: httpx.Response) -> str:
         return response.text
 
 
+def message_for(to: str, subject: str, text: str) -> dict[str, str]:
+    return {"from": "onboarding@resend.dev", "to": to, "subject": subject, "text": text}
+
+
 def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: str) -> SendResult:
     check_address(settings.url)
     check_recipient(to)
-    message = {
-        "from": "onboarding@resend.dev",
-        "to": to,
-        "subject": dispatch.subject,
-        "text": dispatch.body.strip(),
-    }
+    message = message_for(to, dispatch.subject, dispatch.body.strip())
     try:
         response = client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
     except httpx.ConnectError:
         raise StopError(NOT_RUNNING)
+    return SendResult(response.status_code, read_sent(response))
+
+
+def read_sent(response: httpx.Response) -> SentEmail:
     # Each status is handled on purpose. A 4xx is never retried.
     if response.status_code == 422:
         raise StopError("The server refused the email: " + server_message(response))
     if response.status_code != 200:
         raise StopError("The server answered " + str(response.status_code) + ": " + server_message(response))
     try:
-        email = SentEmail.model_validate(response.json())
+        return SentEmail.model_validate(response.json())
     except ValidationError:
         raise StopError("The server answered " + str(response.status_code) + " without an id: " + response.text)
-    return SendResult(response.status_code, email)
 
 
 def get_status(client: httpx.Client, settings: Settings, email_id: str) -> EmailStatus:
