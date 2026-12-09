@@ -50,7 +50,7 @@ class NoServer(HTTPClient):
 
 
 class AnswersServer(HTTPClient):
-    # Each answer is "connect" or a status code like "503".
+    # Each answer is "connect", "timeout", or a status code like "503".
     def __init__(self, answers: list[str]) -> None:
         self.answers = answers
         self.seen: list[dict[str, Any]] = []
@@ -68,6 +68,8 @@ class AnswersServer(HTTPClient):
         answer = self.answers[len(self.seen) - 1]
         if answer == "connect":
             raise RuntimeError("Request failed: connection refused")
+        if answer == "timeout":
+            raise RuntimeError("Request failed: Read timed out.")
         status = int(answer)
         if status == 200:
             return dumps({"id": "email_1"}), 200, {"content-type": "application/json"}
@@ -127,6 +129,14 @@ def test_resend_no_server_says_how_to_start_it(monkeypatch: pytest.MonkeyPatch) 
 
 def test_resend_no_connection_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["connect", "200"])
+    use(monkeypatch, server)
+    result = send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert result.id == "email_1"
+    assert len(server.seen) == 2
+
+
+def test_resend_timeout_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["timeout", "200"])
     use(monkeypatch, server)
     result = send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
     assert result.id == "email_1"
