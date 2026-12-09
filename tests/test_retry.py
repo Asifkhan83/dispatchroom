@@ -97,6 +97,13 @@ def test_700_is_tried_once() -> None:
     assert len(seen) == 1
 
 
+def test_800_is_tried_once() -> None:
+    seen: list[httpx.Request] = []
+    with pytest.raises(StopError, match="The server answered 800: Try 1"):
+        send_one(answers_client(["800", "200"], seen), SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(seen) == 1
+
+
 def test_waits_grow_between_tries() -> None:
     seen: list[httpx.Request] = []
     start = time.perf_counter()
