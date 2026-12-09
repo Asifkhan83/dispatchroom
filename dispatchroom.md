@@ -699,7 +699,7 @@ Then ask me two quick questions, one at a time, about where the key comes from, 
 
 Handle each kind of failure on purpose.
 
-- [ ] Done
+- [x] Done
 
 #### Break it (Paste this exactly)
 
