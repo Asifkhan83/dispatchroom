@@ -21,6 +21,7 @@
 - JSON read from a file is outside data: it goes through a model too.
 - The key and the address come from the environment (RESEND_API_KEY, RESEND_API_URL).
 - Sending works only against localhost.
+- Handle each status on purpose. Never retry a 4xx.
 
 ## How I learn
 
