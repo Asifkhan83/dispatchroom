@@ -19,6 +19,13 @@ class EmailStatus(BaseModel):
     status: str
 
 
+class ServerError(BaseModel):
+    message: str
+
+
+NOT_RUNNING = "The practice server is not running. Start it with: npx emulate@0.12.3 start --service resend"
+
+
 class SendResult:
     def __init__(self, status_code: int, email: SentEmail) -> None:
         self.status_code = status_code
@@ -47,6 +54,13 @@ def headers_for(settings: Settings) -> dict[str, str]:
     return {"Authorization": "Bearer " + settings.key}
 
 
+def server_message(response: httpx.Response) -> str:
+    try:
+        return ServerError.model_validate(response.json()).message
+    except (ValueError, ValidationError):
+        return response.text
+
+
 def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: str) -> SendResult:
     check_address(settings.url)
     check_recipient(to)
@@ -56,7 +70,15 @@ def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: s
         "subject": dispatch.subject,
         "text": dispatch.body.strip(),
     }
-    response = client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
+    try:
+        response = client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
+    except httpx.ConnectError:
+        raise StopError(NOT_RUNNING)
+    # Each status is handled on purpose. A 4xx is never retried.
+    if response.status_code == 422:
+        raise StopError("The server refused the email: " + server_message(response))
+    if response.status_code != 200:
+        raise StopError("The server answered " + str(response.status_code) + ": " + server_message(response))
     try:
         email = SentEmail.model_validate(response.json())
     except ValidationError:
@@ -66,7 +88,14 @@ def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: s
 
 def get_status(client: httpx.Client, settings: Settings, email_id: str) -> EmailStatus:
     check_address(settings.url)
-    response = client.get(settings.url + "/emails/" + email_id, headers=headers_for(settings))
+    try:
+        response = client.get(settings.url + "/emails/" + email_id, headers=headers_for(settings))
+    except httpx.ConnectError:
+        raise StopError(NOT_RUNNING)
+    if response.status_code == 404:
+        raise StopError("No email with id " + email_id + ".")
+    if response.status_code != 200:
+        raise StopError("The server answered " + str(response.status_code) + ": " + server_message(response))
     try:
         return EmailStatus.model_validate(response.json())
     except ValidationError:
