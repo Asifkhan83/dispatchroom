@@ -45,7 +45,7 @@ def test_404_says_the_id_is_unknown() -> None:
 
 def test_no_server_on_send_says_how_to_start_it() -> None:
     with pytest.raises(StopError) as stopped:
-        send_one(no_server_client(), SETTINGS, DISPATCH, "delivered@resend.dev")
+        send_one(no_server_client(), SETTINGS, DISPATCH, "delivered@resend.dev", [0.0, 0.0])
     assert str(stopped.value) == NOT_RUNNING
 
 
@@ -55,8 +55,8 @@ def test_no_server_on_status_says_how_to_start_it() -> None:
     assert str(stopped.value) == NOT_RUNNING
 
 
-def test_other_status_shows_code_and_message_without_retry() -> None:
+def test_other_status_shows_code_and_message_after_3_tries() -> None:
     seen: list[httpx.Request] = []
     with pytest.raises(StopError, match="The server answered 500: Internal error"):
-        send_one(answering_client(seen, 500, "Internal error"), SETTINGS, DISPATCH, "delivered@resend.dev")
-    assert len(seen) == 1
+        send_one(answering_client(seen, 500, "Internal error"), SETTINGS, DISPATCH, "delivered@resend.dev", [0.0, 0.0])
+    assert len(seen) == 3

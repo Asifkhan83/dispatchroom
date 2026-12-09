@@ -5,8 +5,8 @@ import httpx
 
 from dispatchroom.errors import StopError
 from dispatchroom.plan import PlanEntry
-from dispatchroom.send import NOT_RUNNING, Settings, check_address, check_recipient
-from dispatchroom.send import headers_for, message_for, read_sent
+from dispatchroom.send import DEFAULT_WAITS, Settings, check_address, check_recipient
+from dispatchroom.send import message_for, read_sent, post_with_retry, post_with_retry_async
 
 
 class EntryResult:
@@ -16,7 +16,7 @@ class EntryResult:
         self.problem = problem
 
 
-def send_one_by_one(client: httpx.Client, settings: Settings, entries: list[PlanEntry], latency: float) -> list[EntryResult]:
+def send_one_by_one(client: httpx.Client, settings: Settings, entries: list[PlanEntry], latency: float, waits: list[float] = DEFAULT_WAITS) -> list[EntryResult]:
     check_address(settings.url)
     results: list[EntryResult] = []
     for entry in entries:
@@ -24,17 +24,14 @@ def send_one_by_one(client: httpx.Client, settings: Settings, entries: list[Plan
         try:
             check_recipient(entry.to)
             message = message_for(entry.to, entry.subject, entry.text)
-            try:
-                response = client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
-            except httpx.ConnectError:
-                raise StopError(NOT_RUNNING)
+            response = post_with_retry(client, settings, message, waits)
             results = results + [EntryResult(entry.to, read_sent(response).id, "")]
         except StopError as error:
             results = results + [EntryResult(entry.to, "", str(error))]
     return results
 
 
-async def send_at_once(client: httpx.AsyncClient, settings: Settings, entries: list[PlanEntry], latency: float, at_once: int) -> list[EntryResult]:
+async def send_at_once(client: httpx.AsyncClient, settings: Settings, entries: list[PlanEntry], latency: float, at_once: int, waits: list[float] = DEFAULT_WAITS) -> list[EntryResult]:
     # Send with a limit on how many at once.
     check_address(settings.url)
     gate = asyncio.Semaphore(at_once)
@@ -45,10 +42,7 @@ async def send_at_once(client: httpx.AsyncClient, settings: Settings, entries: l
             try:
                 check_recipient(entry.to)
                 message = message_for(entry.to, entry.subject, entry.text)
-                try:
-                    response = await client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
-                except httpx.ConnectError:
-                    raise StopError(NOT_RUNNING)
+                response = await post_with_retry_async(client, settings, message, waits)
                 return EntryResult(entry.to, read_sent(response).id, "")
             except StopError as error:
                 return EntryResult(entry.to, "", str(error))

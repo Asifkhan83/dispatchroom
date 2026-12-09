@@ -1,3 +1,7 @@
+import asyncio
+import hashlib
+import time
+
 import httpx
 from pydantic import BaseModel, ValidationError
 
@@ -65,14 +69,73 @@ def message_for(to: str, subject: str, text: str) -> dict[str, str]:
     return {"from": "onboarding@resend.dev", "to": to, "subject": subject, "text": text}
 
 
-def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: str) -> SendResult:
+# Seconds to wait before the second and the third try.
+DEFAULT_WAITS = [1.0, 2.0]
+TIMED_OUT = "The server did not answer in time."
+
+
+def key_for(subject: str, text: str, to: str) -> str:
+    # Every send has an idempotency key: the same email always gets the same key.
+    together = subject + "\n" + text + "\n" + to
+    return hashlib.sha256(together.encode("utf-8")).hexdigest()
+
+
+def can_succeed_later(status_code: int) -> bool:
+    # Retry only what can succeed later: a 429 or a 5xx. Never a 4xx.
+    return status_code == 429 or status_code >= 500
+
+
+def send_headers(settings: Settings, message: dict[str, str]) -> dict[str, str]:
+    headers = headers_for(settings)
+    headers["Idempotency-Key"] = key_for(message["subject"], message["text"], message["to"])
+    return headers
+
+
+def post_with_retry(client: httpx.Client, settings: Settings, message: dict[str, str], waits: list[float]) -> httpx.Response:
+    headers = send_headers(settings, message)
+    problem = ""
+    for number in range(len(waits) + 1):
+        if number > 0:
+            time.sleep(waits[number - 1])
+        try:
+            response = client.post(settings.url + "/emails", json=message, headers=headers)
+        except httpx.ConnectError:
+            problem = NOT_RUNNING
+            continue
+        except httpx.TimeoutException:
+            problem = TIMED_OUT
+            continue
+        if can_succeed_later(response.status_code) and number < len(waits):
+            continue
+        return response
+    raise StopError(problem)
+
+
+async def post_with_retry_async(client: httpx.AsyncClient, settings: Settings, message: dict[str, str], waits: list[float]) -> httpx.Response:
+    headers = send_headers(settings, message)
+    problem = ""
+    for number in range(len(waits) + 1):
+        if number > 0:
+            await asyncio.sleep(waits[number - 1])
+        try:
+            response = await client.post(settings.url + "/emails", json=message, headers=headers)
+        except httpx.ConnectError:
+            problem = NOT_RUNNING
+            continue
+        except httpx.TimeoutException:
+            problem = TIMED_OUT
+            continue
+        if can_succeed_later(response.status_code) and number < len(waits):
+            continue
+        return response
+    raise StopError(problem)
+
+
+def send_one(client: httpx.Client, settings: Settings, dispatch: Dispatch, to: str, waits: list[float] = DEFAULT_WAITS) -> SendResult:
     check_address(settings.url)
     check_recipient(to)
     message = message_for(to, dispatch.subject, dispatch.body.strip())
-    try:
-        response = client.post(settings.url + "/emails", json=message, headers=headers_for(settings))
-    except httpx.ConnectError:
-        raise StopError(NOT_RUNNING)
+    response = post_with_retry(client, settings, message, waits)
     return SendResult(response.status_code, read_sent(response))
 
 
