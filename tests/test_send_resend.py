@@ -183,6 +183,14 @@ def test_resend_504_then_200_is_sent_on_the_second_try(monkeypatch: pytest.Monke
     assert len(server.seen) == 2
 
 
+def test_resend_429_three_times_stops_after_3_tries(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["429", "429", "429"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 429: Try 3"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 3
+
+
 def test_resend_503_three_times_stops_after_3_tries(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["503", "503", "503"])
     use(monkeypatch, server)
