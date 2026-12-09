@@ -81,8 +81,8 @@ def key_for(subject: str, text: str, to: str) -> str:
 
 
 def can_succeed_later(status_code: int) -> bool:
-    # Retry only what can succeed later: a 429 or a 5xx. Never a 4xx.
-    return status_code == 429 or status_code >= 500
+    # Retry only what can succeed later: a 429 or a 5xx (500 to 599). Never a 4xx.
+    return status_code == 429 or 500 <= status_code <= 599
 
 
 def send_headers(settings: Settings, message: dict[str, str]) -> dict[str, str]:
