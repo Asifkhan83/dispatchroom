@@ -732,7 +732,7 @@ Then ask me two quick questions, one at a time, about which failures are worth r
 
 Send many requests at the same time, with a limit.
 
-- [ ] Done
+- [x] Done
 
 **Your level.** Tell Claude: "I have now completed up to 14.8. Update How I learn in AGENTS.md."
 
