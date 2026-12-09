@@ -667,7 +667,7 @@ Then ask me two quick questions, one at a time, about why JSON from a file needs
 
 Make a request to a REST API and read the answer.
 
-- [ ] Done
+- [x] Done
 
 **Before you start.** Start the practice mail server in a second terminal: `npx emulate@0.12.3 start --service resend`. Wait until it shows `http://localhost:4000`.
 
