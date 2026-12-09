@@ -22,6 +22,7 @@
 - The key and the address come from the environment (RESEND_API_KEY, RESEND_API_URL).
 - Sending works only against localhost.
 - Handle each status on purpose. Never retry a 4xx.
+- Send with a limit on how many at once.
 
 ## How I learn
 
