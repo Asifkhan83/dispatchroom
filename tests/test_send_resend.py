@@ -385,6 +385,14 @@ def test_resend_800_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(server.seen) == 1
 
 
+def test_resend_900_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["900", "200"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 900: Try 1"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 1
+
+
 def test_resend_every_try_of_one_email_has_the_same_key(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["503", "connect", "200"])
     use(monkeypatch, server)
