@@ -329,3 +329,18 @@ Also decided by Claude, not by me:
 - Refusal messages: `Sending works only against localhost.` and `Recipient must be at @example.com or @resend.dev.`, exit 2
 
 AGENTS.md gains: the key and the address come from the environment. Sending works only against localhost.
+
+### Step 15 · Test sending
+
+The practice server was running. No project files were changed. `RESEND_API_KEY` was not set, so the key was `re_practice`.
+
+| Test | Pass or Fail | What I found |
+|---|---|---|
+| Send one email to `delivered@resend.dev`, then `curl http://localhost:4000/emails` | Pass | `Status code: 200`, `Id: 34ed4204-…`, `Status: delivered`, exit 0. The server list went from 1 email to 2, and the new one has the same id |
+| `--to david.smith@gmail.com` | Pass | `Recipient must be at @example.com or @resend.dev.`, exit 2. The server still had 2 emails: refused before any request |
+| `RESEND_API_URL=https://api.resend.com` | Pass | `Sending works only against localhost.`, exit 2. The server still had 2 emails, and the address is checked before the POST, so nothing went to api.resend.com |
+
+My answers in the Check:
+
+- Where does the key come from? The environment, `RESEND_API_KEY`. Claude added that `read_settings` uses `env.get("RESEND_API_KEY", "re_practice")`, so with no key set it uses the practice key.
+- Why the environment? So the key stays out of git. Claude added that a key pushed to GitHub stays in the old commits even after it is deleted, and the environment lets me swap a practice key for a real one without changing code.
