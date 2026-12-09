@@ -159,6 +159,14 @@ def test_resend_500_then_200_is_sent_on_the_second_try(monkeypatch: pytest.Monke
     assert len(server.seen) == 2
 
 
+def test_resend_502_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["502", "200"])
+    use(monkeypatch, server)
+    result = send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert result.id == "email_1"
+    assert len(server.seen) == 2
+
+
 def test_resend_503_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["503", "200"])
     use(monkeypatch, server)
