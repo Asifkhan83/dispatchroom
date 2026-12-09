@@ -217,6 +217,14 @@ def test_resend_timeout_three_times_says_the_server_did_not_answer_in_time(monke
     assert len(server.seen) == 3
 
 
+def test_resend_410_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["410", "200"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 410: Try 1"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 1
+
+
 def test_resend_422_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
     server = AnswersServer(["422", "200"])
     use(monkeypatch, server)
