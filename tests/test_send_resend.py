@@ -7,12 +7,13 @@ from resend.http_client import HTTPClient
 
 from dispatchroom.dispatch import Dispatch
 from dispatchroom.errors import StopError
-from dispatchroom.send import Settings, NOT_RUNNING
+from dispatchroom.send import Settings, NOT_RUNNING, key_for
 from dispatchroom.send_resend import send_one_with_resend
 
 
 DISPATCH = Dispatch("Subject: Hello vendors\nPreview: A short preview.\n\nHi {{first_name}},\n\nBody line.\n")
 SETTINGS = Settings(url="http://localhost:4000", key="re_practice")
+TINY = [0.0, 0.0]
 
 
 class FakeServer(HTTPClient):
@@ -46,6 +47,32 @@ class NoServer(HTTPClient):
         data: Optional[Dict[str, str]] = None,
     ) -> Tuple[bytes, int, Mapping[str, str]]:
         raise RuntimeError("Request failed: connection refused")
+
+
+class AnswersServer(HTTPClient):
+    # Each answer is "connect" or a status code like "503".
+    def __init__(self, answers: list[str]) -> None:
+        self.answers = answers
+        self.seen: list[dict[str, Any]] = []
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        headers: Mapping[str, str],
+        json: Optional[Union[Dict[str, object], List[object]]] = None,
+        files: Optional[Dict[str, Any]] = None,
+        data: Optional[Dict[str, str]] = None,
+    ) -> Tuple[bytes, int, Mapping[str, str]]:
+        self.seen.append({"method": method, "url": url, "headers": dict(headers), "json": json})
+        answer = self.answers[len(self.seen) - 1]
+        if answer == "connect":
+            raise RuntimeError("Request failed: connection refused")
+        status = int(answer)
+        if status == 200:
+            return dumps({"id": "email_1"}), 200, {"content-type": "application/json"}
+        body = {"statusCode": status, "name": "error", "message": "Try " + str(len(self.seen))}
+        return dumps(body), status, {"content-type": "application/json"}
 
 
 def dumps(answer: dict[str, Any]) -> bytes:
@@ -96,3 +123,69 @@ def test_resend_no_server_says_how_to_start_it(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(StopError) as stopped:
         send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev")
     assert str(stopped.value) == NOT_RUNNING
+
+
+def test_resend_no_connection_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["connect", "200"])
+    use(monkeypatch, server)
+    result = send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert result.id == "email_1"
+    assert len(server.seen) == 2
+
+
+def test_resend_429_then_200_is_sent_on_the_second_try(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["429", "200"])
+    use(monkeypatch, server)
+    result = send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert result.id == "email_1"
+    assert len(server.seen) == 2
+
+
+def test_resend_503_three_times_stops_after_3_tries(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["503", "503", "503"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 503: Try 3"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 3
+
+
+def test_resend_no_connection_three_times_says_the_server_is_not_running(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["connect", "connect", "connect"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError) as stopped:
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert str(stopped.value) == NOT_RUNNING
+    assert len(server.seen) == 3
+
+
+def test_resend_422_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["422", "200"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server refused the email: Try 1"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 1
+
+
+def test_resend_409_is_tried_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["409", "200"])
+    use(monkeypatch, server)
+    with pytest.raises(StopError, match="The server answered 409: Try 1"):
+        send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    assert len(server.seen) == 1
+
+
+def test_resend_every_try_of_one_email_has_the_same_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["503", "connect", "200"])
+    use(monkeypatch, server)
+    send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    keys = [request["headers"].get("Idempotency-Key", "") for request in server.seen]
+    assert keys[0] != ""
+    assert keys == [keys[0], keys[0], keys[0]]
+
+
+def test_resend_key_matches_the_httpx_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AnswersServer(["200"])
+    use(monkeypatch, server)
+    send_one_with_resend(SETTINGS, DISPATCH, "delivered@resend.dev", TINY)
+    expected = key_for("Hello vendors", "Hi {{first_name}},\n\nBody line.", "delivered@resend.dev")
+    assert server.seen[0]["headers"].get("Idempotency-Key") == expected
