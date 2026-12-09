@@ -377,3 +377,36 @@ Also decided by Claude, not by me:
 Not checked yet: the 422 and 404 messages against the real server. Only the fake-server tests cover them.
 
 AGENTS.md gains: handle each status on purpose. Never retry a 4xx.
+
+## Step 17 · Twenty-four at once, five at a time
+
+My level is now 14.8 in AGENTS.md.
+
+My tests, decided before the code (Claude proposed them, I said yes), 24 entries against a fake server:
+
+- One by one: the server sees the 24 addresses in the plan's order
+- `--at-once 5`, with later entries answered faster: the results still come back in the plan's order
+- `--at-once 5`: never more than 5 in flight, and the peak is exactly 5, so they really overlap
+- One by one, 4 entries, latency 0.05: takes at least 0.2 seconds
+- One entry gets a 422: its line shows the server's message, the other 23 are still sent
+
+They failed first (`ImportError: cannot import name 'PlanEntry' from 'dispatchroom.plan'`), then passed. 81 tests pass, pyright 0 errors.
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 40 | New pieces `asyncio.Semaphore`, `async with`, `await`, `asyncio.gather`: `uv run dispatchroom send dispatches/dispatch_01.md --run-date 2026-12-07 --latency 0.3` | About 8 seconds | 24 lines in plan order, `Sent 24 of 24 in 9.5 seconds.`, exit 0 | Close: a bit slower |
+| 41 | Same with `--at-once 5` | About 2 seconds | 24 lines in plan order, `Sent 24 of 24 in 2.3 seconds.`, exit 0 | Close: a bit slower |
+
+Claude added: both took longer than 24 × 0.3 = 7.2 and 5 rounds × 0.3 = 1.5 because each request also waits for the server's answer. At once is about 4 times faster, not 5, because 24 vendors make 5 rounds and the last round has only 4.
+
+After these two runs each vendor has 2 emails on the practice server.
+
+Also decided by Claude, not by me:
+
+- `send` without `--dry-run` now really sends; before, it stopped with "send only works with --dry-run for now." It still writes `plan.json` first
+- The plan is built in memory (`build_entries`, `PlanEntry` model), not read back from `plan.json`
+- Output: one line per entry, `<email>: sent <id>` or `<email>: <problem>`, then `Sent X of Y in N seconds.`; exit 1 if any failed
+- Without `--at-once`, the send is one by one; `--latency` defaults to 0
+- Still a traceback: a badly written `--latency` or `--at-once`
+
+AGENTS.md gains: send with a limit on how many at once.
