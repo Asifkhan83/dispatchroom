@@ -410,3 +410,51 @@ Also decided by Claude, not by me:
 - Still a traceback: a badly written `--latency` or `--at-once`
 
 AGENTS.md gains: send with a limit on how many at once.
+
+## Step 18 · The vendor's own library
+
+Added the official `resend` package (2.57.0). `send-one --with-resend` sends through it. resend reads `RESEND_API_URL` once, when it is imported, and falls back to the real `https://api.resend.com`, so our code sets `resend.api_url` and `resend.api_key` from our checked settings, after the localhost guard.
+
+Its first 4 tests reused my Step 15 and 16 answers (same request, both refusals, a 422 once, no server). They failed first (`ModuleNotFoundError: No module named 'dispatchroom.send_resend'`), then passed. 85 tests pass, pyright 0 errors.
+
+What the package's own source shows (`.venv/Lib/site-packages/resend/`):
+
+- Builds the request: `emails/_emails.py:514-520` (POST `/emails`), `request.py:41` (`api_url` + path), `request.py:78-81` (Bearer header), `http_client_requests.py:36-43` (uses `requests`, not httpx)
+- Error becomes an exception: no connection turns into `ResendError` with `HttpClientError` and code 500 (`http_client_requests.py:45-48`, `request.py:126-132`); a 4xx or 5xx goes through the table in `exceptions.py:204-226` and is raised at `exceptions.py:261-290`
+- Timeout: 30 seconds (`http_client_requests.py:13`)
+- Retries: none. `idempotency_key` exists so I can retry safely myself
+
+| # | What ran | My prediction | What happened | Right? |
+|---|---|---|---|---|
+| 42 | New pieces `resend.Emails.send`, `monkeypatch`: `uv run dispatchroom send-one dispatches/dispatch_01.md --to delivered@resend.dev --with-resend` | An id and status delivered | `Sent with the resend package.`, `Id: 26e8ecdf-…`, `Status: delivered`, exit 0. No status code line: resend does not give it back | Yes |
+
+### Our own retry and an idempotency key
+
+My tests, decided before the code (Claude proposed them, I said yes): no connection, a timeout, or a 429, then 200, is sent on the second try; 503 three times stops after 3 tries with the server's message; no connection three times says the server is not running; a 422 and a 409 are tried once; the waits grow; every try of one email has the same key; the key differs by recipient and repeats for the same one; at once, a 503 is retried and the order is kept. They failed first (`ImportError: cannot import name 'key_for'`), then passed.
+
+One Step 16 answer changed: a 500 was tried once. With the new rule it was tried 3 times and that test failed (`assert 3 == 1`). I decided: a 500 is tried 3 times. The test is now `test_other_status_shows_code_and_message_after_3_tries`. 96 tests pass, pyright 0 errors.
+
+Proof against the server with `curl`, key `proof-step-18-a` (97 emails before):
+
+| Send | Answer | Emails on the server |
+|---|---|---|
+| 1st, subject "Key proof" | `200`, id `8172bcba-…` | 98 |
+| 2nd, same key, same email | `200`, the same id `8172bcba-…` | 98: no second email |
+| 3rd, same key, subject "Another subject" | `409`, `invalid_idempotent_request`, "The idempotency key was used with a different request" | 98 |
+
+After that, my own commits (Claude did not write these):
+
+- `--with-resend` retries too: no connection, a timeout, a 429 or a 5xx, at most 3 tries, with the same idempotency key as the httpx path. After 3 timeouts it says `The server did not answer in time.`
+- One test per status: 500 to 599 retried; 400, 401, 403, 404, 408, 410, 413, 415, 418 and 499 tried once
+- Retry only 429 and 500 to 599: a 600 and above is tried once, in both versions
+- 145 tests pass
+
+Also decided by Claude, not by me:
+
+- The key is a `hashlib.sha256` of the subject, the text and the recipient (64 characters)
+- The waits are 1 second, then 2 seconds; tests pass tiny waits
+- After 3 timeouts: `The server did not answer in time.`
+- The test of a 500 and the no-server test use 0-second waits, so the tests stay fast. Neither answer changed
+- New pieces `hashlib.sha256` and `httpx.TimeoutException` were not run for a prediction
+
+AGENTS.md gains: retry only what can succeed later, and every send has an idempotency key.
