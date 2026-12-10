@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DispatchRoom · How to use</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1d1b; --muted: #5f5f5a; --line: #e2e1dc;
+    --accent: #1f5f8b; --accent-soft: #e5eef5; --ok: #2f6f3e; --ok-soft: #e6f1e8;
+    --bad: #a33a2a; --bad-soft: #f7e7e3; --code: #f0efea;
+    --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --muted: #a3a29b; --line: #34332f;
+      --accent: #7db3db; --accent-soft: #22303b; --ok: #8cc79a; --ok-soft: #1f2d22;
+      --bad: #e8907f; --bad-soft: #3a2420; --code: #262624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
+  header h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 640px; }
+  .repo { display: inline-block; margin-top: 12px; color: var(--accent); }
+  h2 { font-size: 1.25rem; margin: 48px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  code, pre, textarea, .cmd { font-family: var(--mono); font-size: 0.9rem; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 8px 0 0; white-space: pre-wrap; }
+  a { color: var(--accent); }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: 220px 1fr; gap: 0; padding: 0; overflow: hidden; }
+  .steps nav { border-right: 1px solid var(--line); padding: 8px; }
+  .steps nav button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    background: none; border: 0; padding: 10px 12px; border-radius: 8px; color: var(--ink); font: inherit; cursor: pointer; }
+  .steps nav button:hover { background: var(--code); }
+  .steps nav button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center;
+    font-size: 0.75rem; flex: none; color: var(--muted); }
+  .done .dot { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+  .step-body { padding: 20px 24px; }
+  .step-body h3 { margin: 0 0 8px; }
+  .step-body p { margin: 8px 0; }
+  .mark { margin-top: 16px; display: inline-flex; gap: 8px; align-items: center; color: var(--muted); cursor: pointer; }
+  .progress { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+
+  /* Builder */
+  .builder { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=date], input[type=number], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--bg); color: var(--ink); font: inherit; }
+  .check-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 0.95rem; }
+  .cmd-box { display: flex; gap: 8px; align-items: stretch; }
+  .cmd { flex: 1; background: var(--code); padding: 10px 12px; border-radius: 6px; word-break: break-all; }
+  button.copy { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px;
+    padding: 0 14px; font: inherit; cursor: pointer; }
+  button.copy:hover { border-color: var(--accent); color: var(--accent); }
+  .badge { display: inline-block; font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; margin: 10px 0 0; }
+  .badge.server { background: var(--accent-soft); color: var(--accent); }
+  .badge.local { background: var(--ok-soft); color: var(--ok); }
+  .warn { color: var(--bad); font-size: 0.9rem; margin-top: 8px; min-height: 1.2em; }
+  .desc { margin: 10px 0 0; }
+
+  /* Checker */
+  .checker { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+  textarea { min-height: 380px; resize: vertical; line-height: 1.5; }
+  .counts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .count { background: var(--code); border-radius: 8px; padding: 10px 12px; }
+  .count b { font-size: 1.4rem; display: block; font-variant-numeric: tabular-nums; }
+  .count.over b { color: var(--bad); }
+  .result { border-radius: 8px; padding: 12px 14px; font-family: var(--mono); font-size: 0.9rem; white-space: pre-wrap; }
+  .result.ok { background: var(--ok-soft); color: var(--ok); }
+  .result.bad { background: var(--bad-soft); color: var(--bad); }
+  .rules { margin: 14px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; }
+  .rules li.pass { color: var(--ok); }
+  .rules li.fail { color: var(--bad); }
+  .small { font-size: 0.85rem; color: var(--muted); }
+  button.plain { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; margin: 10px 8px 0 0; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+
+  @media (max-width: 760px) {
+    .steps, .builder, .checker { grid-template-columns: 1fr; }
+    .steps nav { border-right: 0; border-bottom: 1px solid var(--line); display: flex; overflow-x: auto; }
+    .steps nav button { width: auto; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DispatchRoom</h1>
+    <p>A command-line tool that reads Apex Transit Solutions' vendor contacts, checks a dispatch email against the rules, and sends it to a practice mail server on your own machine.</p>
+    <a class="repo" href="https://github.com/Asifkhan83/dispatchroom">github.com/Asifkhan83/dispatchroom</a>
+  </header>
+
+  <h2>Walk through it</h2>
+  <p class="lead">Five steps, from install to a real practice send. Your ticks are saved in this browser.</p>
+  <div class="panel steps">
+    <nav id="step-nav" role="tablist" aria-label="Steps"></nav>
+    <div class="step-body" id="step-body" role="tabpanel"></div>
+  </div>
+  <p class="progress" id="progress"></p>
+
+  <h2>Build a command</h2>
+  <p class="lead">Pick a command and fill in the options. Copy the line and run it in the project folder.</p>
+  <div class="panel builder">
+    <div>
+      <label for="b-cmd">Command</label>
+      <select id="b-cmd"></select>
+      <div id="b-fields"></div>
+    </div>
+    <div>
+      <label>Your command</label>
+      <div class="cmd-box">
+        <div class="cmd" id="b-out"></div>
+        <button class="copy" id="b-copy" type="button">Copy</button>
+      </div>
+      <div class="warn" id="b-warn"></div>
+      <span class="badge" id="b-badge"></span>
+      <p class="desc" id="b-desc"></p>
+      <label>What you'll see</label>
+      <pre id="b-sample"></pre>
+    </div>
+  </div>
+
+  <h2>Check a dispatch email</h2>
+  <p class="lead">Edit the email and watch the check. This page runs the same rules as <code>dispatchroom check</code>, and counts length the way Python's <code>len()</code> does. The real check is still the command.</p>
+  <div class="panel checker">
+    <div>
+      <textarea id="c-text" spellcheck="false" aria-label="Dispatch email"></textarea>
+      <button class="plain" type="button" id="c-good">Load the good example</button>
+      <button class="plain" type="button" id="c-bad">Load a broken one</button>
+    </div>
+    <div>
+      <div class="counts">
+        <div class="count" id="c-subject"><span class="small">Subject</span><b>0 / 50</b></div>
+        <div class="count" id="c-preview"><span class="small">Preview</span><b>0 / 90</b></div>
+      </div>
+      <label>dispatchroom check prints</label>
+      <div class="result" id="c-result"></div>
+      <ol class="rules" id="c-rules"></ol>
+    </div>
+  </div>
+
+  <h2>Safety guards</h2>
+  <div class="panel">
+    <table>
+      <tr><th>Guard</th><th>What happens</th></tr>
+      <tr><td>Only localhost</td><td>Any other server address stops with <code>Sending works only against localhost.</code></td></tr>
+      <tr><td>Only practice recipients</td><td>Addresses must end in <code>@example.com</code> or <code>@resend.dev</code>.</td></tr>
+      <tr><td>Idempotency key</td><td>Each email gets a key from its subject, text and recipient. The same email sent twice makes one email.</td></tr>
+      <tr><td>Retry</td><td>No connection, a timeout, a 429 or a 5xx: at most 3 tries, waiting 1 then 2 seconds. A 4xx is never retried.</td></tr>
+      <tr><td>Limit</td><td><code>--at-once 5</code> sends at most 5 at a time, and results keep the plan's order.</td></tr>
+    </table>
+  </div>
+
+  <h2>Exit codes</h2>
+  <div class="panel">
+    <table>
+      <tr><th>Code</th><th>Meaning</th></tr>
+      <tr><td><code>0</code></td><td>Everything worked.</td></tr>
+      <tr><td><code>1</code></td><td>Problems were found, such as bad rows, a failed check, or an email that wasn't sent.</td></tr>
+      <tr><td><code>2</code></td><td>The tool stopped, for example a missing file, a refused address, or the server is down.</td></tr>
+    </table>
+  </div>
+</main>
+
+<script>
+// ---------- Walk-through steps ----------
+const STEPS = [
+  { title: "Install", body: `
+      <h3>Install</h3>
+      <p>You need <a href="https://docs.astral.sh/uv/">uv</a>. For sending you also need <a href="https://nodejs.org/">Node.js</a>.</p>
+      <pre>git clone https://github.com/Asifkhan83/dispatchroom.git
+cd dispatchroom
+uv sync</pre>
+      <p>Every command starts with <code>uv run dispatchroom</code>.</p>` },
+  { title: "Look at the vendors", body: `
+      <h3>Look at the vendors</h3>
+      <pre>uv run dispatchroom vendors --run-date 2026-11-20</pre>
+      <pre>Total vendors: 24
+high-volume freight carriers: 8
+local LTL couriers: 8
+packaging supply vendors: 8
+Valid consent: 24</pre>
+      <p><code>--run-date</code> sets the day the tool works from. Without it, the tool uses today.</p>` },
+  { title: "Check the email", body: `
+      <h3>Check the email</h3>
+      <pre>uv run dispatchroom check dispatches/dispatch_01.md</pre>
+      <pre>OK</pre>
+      <p>A broken email lists every problem and exits 1. Try it in <a href="#c-text">the checker below</a>.</p>` },
+  { title: "Dry run", body: `
+      <h3>See the send before it happens</h3>
+      <pre>uv run dispatchroom send dispatches/dispatch_01.md --dry-run --run-date 2026-12-07</pre>
+      <pre>Plan written to outbox/plan.json: 24 entries</pre>
+      <p>Open <code>outbox/plan.json</code>: one entry per vendor, with each vendor's name filled in. Nothing is sent.</p>` },
+  { title: "Send for practice", body: `
+      <h3>Send to the practice server</h3>
+      <p>In a second terminal, start the server and wait for <code>http://localhost:4000</code>:</p>
+      <pre>npx emulate@0.12.3 start --service resend</pre>
+      <p>Send one email:</p>
+      <pre>uv run dispatchroom send-one dispatches/dispatch_01.md --to delivered@resend.dev</pre>
+      <pre>Status code: 200
+Id: 5a324710-8875-4ea7-9069-f8e26098b992
+Status: delivered</pre>
+      <p>Then send to every vendor, five at a time:</p>
+      <pre>uv run dispatchroom send dispatches/dispatch_01.md --run-date 2026-12-07 --latency 0.3 --at-once 5</pre>` },
+];
+const DONE_KEY = "dispatchroom-guide-done";
+let done = [];
+try { done = JSON.parse(localStorage.getItem(DONE_KEY) || "[]"); } catch (e) { done = []; }
+let current = 0;
+
+function renderSteps() {
+  const nav = document.getElementById("step-nav");
+  nav.innerHTML = "";
+  STEPS.forEach((step, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", i === current ? "true" : "false");
+    if (done.includes(i)) b.classList.add("done");
+    b.innerHTML = `<span class="dot">${done.includes(i) ? "✓" : i + 1}</span><span></span>`;
+    b.lastChild.textContent = step.title;
+    b.onclick = () => { current = i; renderSteps(); };
+    nav.appendChild(b);
+  });
+  const body = document.getElementById("step-body");
+  body.innerHTML = STEPS[current].body +
+    `<label class="mark"><input type="checkbox" id="mark" ${done.includes(current) ? "checked" : ""}> I've done this step</label>`;
+  document.getElementById("mark").onchange = (e) => {
+    if (e.target.checked) { if (!done.includes(current)) done.push(current); }
+    else { done = done.filter((n) => n !== current); }
+    try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (err) {}
+    renderSteps();
+  };
+  document.getElementById("progress").textContent = done.length + " of " + STEPS.length + " steps done";
+}
+renderSteps();
+
+// ---------- Command builder ----------
+const F = {
+  dispatch: { label: "Dispatch file", type: "text", value: "dispatches/dispatch_01.md" },
+  vendorFile: { label: "Vendor file (empty for data/vendors.csv)", type: "text", value: "" },
+  importFile: { label: "Vendor file to import", type: "text", value: "data/new-vendors.csv" },
+  runDate: { label: "Run date (empty for today)", type: "date", value: "2026-12-07" },
+  sinceDays: { label: "Onboarded in the last N days (optional)", type: "number", value: "" },
+  to: { label: "Send to", type: "text", value: "delivered@resend.dev" },
+  latency: { label: "Latency in seconds (optional)", type: "number", value: "0.3" },
+  atOnce: { label: "At most this many at once (empty for one by one)", type: "number", value: "5" },
+  dryRun: { label: "Dry run: write the plan, send nothing", type: "check", value: true },
+  withResend: { label: "Use the official resend package", type: "check", value: false },
+};
+const COMMANDS = {
+  "vendors": { fields: ["vendorFile", "runDate", "sinceDays"], server: false,
+    desc: "Counts vendors, by group, with valid consent.",
+    sample: "Total vendors: 24\nhigh-volume freight carriers: 8\nlocal LTL couriers: 8\npackaging supply vendors: 8\nValid consent: 24" },
+  "next-dispatch": { fields: ["runDate"], server: false,
+    desc: "Shows the first Monday of next month.", sample: "Next dispatch: 2027-01-04" },
+  "check": { fields: ["dispatch"], server: false,
+    desc: "Checks a dispatch email against the five rules. Exit 1 if anything fails.", sample: "OK" },
+  "import": { fields: ["importFile", "runDate"], server: false,
+    desc: "Accepts good rows, reports each bad row with its row number.",
+    sample: "Maria: accepted\nInes: accepted\nrow 3 (David), email: not an @example.com address\nrow 4 (Tom), onboarded_on: after the run date 2026-11-20\n..." },
+  "send": { fields: ["dispatch", "runDate", "dryRun", "latency", "atOnce"], server: true,
+    desc: "Writes the plan to outbox/plan.json, then sends it to every vendor unless it's a dry run.",
+    sample: "Plan written to outbox/plan.json: 24 entries\nmarcus.chen@example.com: sent 9328e773-…\npriya.raman@example.com: sent ca0990fc-…\n...\nSent 24 of 24 in 2.3 seconds." },
+  "send-one": { fields: ["dispatch", "to", "withResend"], server: true,
+    desc: "Sends one email, then reads its status back.",
+    sample: "Status code: 200\nId: 5a324710-8875-4ea7-9069-f8e26098b992\nStatus: delivered" },
+};
+const state = {};
+Object.keys(F).forEach((k) => { state[k] = F[k].value; });
+
+const cmdSelect = document.getElementById("b-cmd");
+Object.keys(COMMANDS).forEach((name) => {
+  const o = document.createElement("option");
+  o.value = name; o.textContent = name;
+  cmdSelect.appendChild(o);
+});
+cmdSelect.onchange = renderFields;
+
+function renderFields() {
+  const box = document.getElementById("b-fields");
+  box.innerHTML = "";
+  COMMANDS[cmdSelect.value].fields.forEach((key) => {
+    const f = F[key];
+    if (f.type === "check") {
+      const row = document.createElement("label");
+      row.className = "check-row";
+      const input = document.createElement("input");
+      input.type = "checkbox"; input.checked = state[key];
+      input.onchange = () => { state[key] = input.checked; renderFields(); };
+      row.appendChild(input);
+      row.appendChild(document.createTextNode(f.label));
+      box.appendChild(row);
+      return;
+    }
+    if (cmdSelect.value === "send" && state.dryRun && (key === "latency" || key === "atOnce")) return;
+    const label = document.createElement("label");
+    label.textContent = f.label;
+    const input = document.createElement("input");
+    input.type = f.type; input.value = state[key];
+    if (f.type === "number") { input.min = "0"; input.step = key === "latency" ? "0.1" : "1"; }
+    input.oninput = () => { state[key] = input.value; renderCommand(); };
+    label.appendChild(input);
+    box.appendChild(label);
+  });
+  renderCommand();
+}
+
+function renderCommand() {
+  const name = cmdSelect.value;
+  const c = COMMANDS[name];
+  const parts = ["uv run dispatchroom", name];
+  let warn = "";
+  let server = c.server;
+  if (name === "vendors" && state.vendorFile.trim() !== "") parts.push(state.vendorFile.trim());
+  if (name === "import") parts.push(state.importFile.trim() || "<file>");
+  if (c.fields.includes("dispatch")) parts.push(state.dispatch.trim() || "<dispatch>");
+  if (name === "send-one") {
+    const to = state.to.trim();
+    parts.push("--to", to || "<address>");
+    const lower = to.toLowerCase();
+    if (to !== "" && !(lower.endsWith("@example.com") || lower.endsWith("@resend.dev"))) {
+      warn = "This stops with: Recipient must be at @example.com or @resend.dev.";
+    }
+    if (state.withResend) parts.push("--with-resend");
+  }
+  if (name === "send") {
+    if (state.dryRun) { parts.push("--dry-run"); server = false; }
+  }
+  if (c.fields.includes("runDate") && state.runDate) parts.push("--run-date", state.runDate);
+  if (name === "vendors" && String(state.sinceDays).trim() !== "") parts.push("--since-days", String(state.sinceDays).trim());
+  if (name === "send" && !state.dryRun) {
+    if (String(state.latency).trim() !== "") parts.push("--latency", String(state.latency).trim());
+    if (String(state.atOnce).trim() !== "") {
+      const n = Number(state.atOnce);
+      if (!Number.isInteger(n) || n < 1) warn = "--at-once needs a whole number of 1 or more.";
+      else parts.push("--at-once", String(n));
+    }
+  }
+  document.getElementById("b-out").textContent = parts.join(" ");
+  document.getElementById("b-warn").textContent = warn;
+  const badge = document.getElementById("b-badge");
+  badge.className = "badge " + (server ? "server" : "local");
+  badge.textContent = server ? "Needs the practice server running" : "Works without the server";
+  document.getElementById("b-desc").textContent = (name === "send" && state.dryRun)
+    ? "Writes the plan to outbox/plan.json. Nothing is sent." : c.desc;
+  document.getElementById("b-sample").textContent = (name === "send" && state.dryRun)
+    ? "Plan written to outbox/plan.json: 24 entries" : c.sample;
+}
+
+document.getElementById("b-copy").onclick = async () => {
+  const btn = document.getElementById("b-copy");
+  try {
+    await navigator.clipboard.writeText(document.getElementById("b-out").textContent);
+    btn.textContent = "Copied";
+  } catch (e) { btn.textContent = "Select and copy"; }
+  setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+};
+renderFields();
+
+// ---------- Dispatch checker: the same rules as src/dispatchroom/checks.py ----------
+// Python's len() counts code points; JavaScript's .length counts UTF-16 units.
+// [...text].length counts code points, like Python.
+function pyLen(text) { return [...text].length; }
+function pyStrip(text) { return text.trim(); }
+
+function checkSubject(lines) {
+  const parts = pyStrip(lines[0]).toLowerCase().split("subject:");
+  if (parts.length < 2 || parts[0] !== "") return ["missing"];
+  const subject = pyStrip(parts[1]);
+  if (subject === "") return ["empty"];
+  if (pyLen(subject) > 50) return ["too long"];
+  return [];
+}
+function checkPreview(lines) {
+  if (lines.length < 2) return ["preview missing"];
+  const parts = pyStrip(lines[1]).toLowerCase().split("preview:");
+  if (parts.length < 2 || parts[0] !== "") return ["preview missing"];
+  if (pyLen(pyStrip(parts[1])) > 90) return ["line 2: preview too long"];
+  return [];
+}
+function checkGreeting(text) {
+  return text.includes("{{first_name}}") ? [] : ["no {{first_name}} greeting"];
+}
+function checkLink(lines) {
+  let links = 0;
+  for (let i = 0; i < lines.length; i++) {
+    links += lines[i].split("](http").length - 1;
+    if (links > 1) return ["line " + (i + 1) + ": more than one link"];
+  }
+  return links === 0 ? ["no link"] : [];
+}
+function checkFooter(text, lines) {
+  const start = "You're getting this because";
+  const optOut = "Opt out: {{opt_out_url}}";
+  if (!text.includes("\n" + start)) return ["footer missing"];
+  if (!text.includes(optOut)) return ["footer missing"];
+  const filled = [];
+  let footerLine = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = pyStrip(lines[i]);
+    if (line !== "") filled.push(line);
+    const parts = line.split(start);
+    if (footerLine === 0 && parts.length > 1 && parts[0] === "") footerLine = i + 1;
+  }
+  const notAtEnd = ["line " + footerLine + ": footer not at the end"];
+  if (filled.length < 2) return notAtEnd;
+  if (filled[filled.length - 2].split(start)[0] !== "") return notAtEnd;
+  if (!filled[filled.length - 1].includes(optOut)) return notAtEnd;
+  return [];
+}
+function checkDispatch(text) {
+  const lines = text.split("\n");
+  const subject = checkSubject(lines).map((p) => (p === "missing" ? p : "line 1: " + p));
+  const groups = [
+    ["Subject: line 1, 50 characters or fewer", subject],
+    ["Preview: line 2, 90 characters or fewer", checkPreview(lines)],
+    ["Greets with {{first_name}}", checkGreeting(text)],
+    ["Exactly one link", checkLink(lines)],
+    ["Two-line footer at the end", checkFooter(text, lines)],
+  ];
+  return groups;
+}
+
+const GOOD = `Subject: Apex Dispatch Rollout Starts Monday
+Preview: Automated vendor dispatch and inventory reporting launches Monday for all partners.
+
+Hi {{first_name}},
+
+You are an active partner with Apex Transit Solutions, and we are upgrading how we share dispatch schedules and inventory updates. On Monday, our new automated dispatch portal goes live for all freight carriers, LTL couriers, and packaging suppliers.
+
+Through the portal, you can confirm pickup windows, review BOL documents, and receive automated status updates without manual back-and-forth.
+
+[Open Dispatch Portal](https://apextransit.example/portal)
+
+Best regards,
+The Apex Transit Solutions Operations Team
+
+You're getting this because you are an active partner with Apex Transit Solutions.
+Apex Transit Solutions, {{warehouse_address}} · Opt out: {{opt_out_url}}`;
+const BAD = `Subject: This subject line is much too long for a dispatch email to vendors
+Preview: Short.
+
+Hello there,
+
+[One](https://a.example) [Two](https://b.example)
+`;
+
+const area = document.getElementById("c-text");
+function labelText(line, label) {
+  const t = pyStrip(line || "");
+  if (t.toLowerCase().split(label)[0] !== "") return "";
+  return pyStrip(t.slice(label.length));
+}
+function renderCheck() {
+  const text = area.value.replace(/\r\n/g, "\n");
+  const lines = text.split("\n");
+  const s = pyLen(labelText(lines[0], "subject:"));
+  const p = pyLen(labelText(lines[1], "preview:"));
+  const sBox = document.getElementById("c-subject");
+  const pBox = document.getElementById("c-preview");
+  sBox.querySelector("b").textContent = s + " / 50";
+  pBox.querySelector("b").textContent = p + " / 90";
+  sBox.classList.toggle("over", s > 50);
+  pBox.classList.toggle("over", p > 90);
+
+  const groups = checkDispatch(text);
+  const problems = groups.flatMap((g) => g[1]);
+  const result = document.getElementById("c-result");
+  result.className = "result " + (problems.length === 0 ? "ok" : "bad");
+  result.textContent = problems.length === 0 ? "OK" : problems.join("\n");
+  const rules = document.getElementById("c-rules");
+  rules.innerHTML = "";
+  groups.forEach((g) => {
+    const li = document.createElement("li");
+    li.className = g[1].length === 0 ? "pass" : "fail";
+    li.textContent = (g[1].length === 0 ? "✓ " : "✗ ") + g[0];
+    rules.appendChild(li);
+  });
+}
+area.addEventListener("input", renderCheck);
+document.getElementById("c-good").onclick = () => { area.value = GOOD; renderCheck(); };
+document.getElementById("c-bad").onclick = () => { area.value = BAD; renderCheck(); };
+area.value = GOOD;
+renderCheck();
+</script>
+</body>
+</html>
